@@ -409,7 +409,7 @@ a{color:var(--lt-accent)}.err{color:var(--lt-red);font-size:12px}.ok{color:var(-
 .hint{font-size:12px;margin-top:-4px;min-height:16px}
 .radio{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}.radio label{flex:1;min-width:200px;border:2px solid var(--lt-line);border-radius:12px;padding:12px;cursor:pointer;transition:border-color .2s,background .2s}
 .radio label.on{border-color:var(--lt-accent);background:var(--lt-soft)}.radio input{display:none}.radio b{display:block}.radio span{font-size:12px;color:var(--lt-muted)}
-.drop{border:2px dashed var(--lt-line);border-radius:16px;padding:30px;text-align:center;transition:all .2s;cursor:pointer;background:var(--lt-card)}
+.drop{display:block;border:2px dashed var(--lt-line);border-radius:16px;padding:30px;text-align:center;transition:all .2s;cursor:pointer;background:var(--lt-card)}
 .drop.over{border-color:var(--lt-accent);background:var(--lt-soft);transform:scale(1.01)}.drop .big{font-size:36px;display:block;margin-bottom:6px}
 .steps{display:flex;gap:8px;margin-bottom:14px;font-size:13px}.steps span{padding:4px 12px;border-radius:99px;background:var(--lt-card);border:1px solid var(--lt-line);color:var(--lt-muted)}.steps span.on{background:var(--lt-accent);color:var(--lt-on-accent);border-color:transparent}
 .st{display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}.st.ok{background:var(--lt-green)}.st.warning{background:var(--lt-yellow);color:#241a00}.st.error{background:var(--lt-red)}
@@ -1163,10 +1163,23 @@ class LegoTrackerPanel extends HTMLElement {
     return `<div class="panel"><h3>🎚️ ${t("When is it a deal?")}</h3><p>${t("Discount vs. RRP of at least {pct}, or lowest price ever, target price reached, or deal score ≥ 70.", { pct: `<b id="thrv">${this.state.threshold}%</b>` })}</p><input id="thr" type="range" min="5" max="70" step="5" value="${this.state.threshold}" style="width:100%"><p style="margin-top:8px;font-size:12px">${t("The default threshold is set under Manage → Settings (now {pct}%).", { pct: this.state.data.threshold })}</p></div>`;
   }
   timeline() {
-    const ev = this.state.data.events || [], bySet = Object.fromEntries(this.sets.map((x) => [x.set_number, x]));
+    const bySet = Object.fromEntries(this.sets.map((x) => [x.set_number, x]));
+    // newest first, every set once: a set that reached several things (or reached one again) is one line. Earlier
+    // versions stored one line per thing reached: lines of the same set at the same price add their kinds to the newest
+    const kindsOf = (e) => (Array.isArray(e.kinds) && e.kinds.length ? e.kinds : [e.kind]);
+    const first = new Map();
+    for (const e of this.state.data.events || []) {
+      const top = first.get(e.set_number);
+      if (!top) { first.set(e.set_number, { ...e, kinds: [...kindsOf(e)] }); continue; }
+      const samePrice = top.price == null ? e.price == null : e.price != null && Math.abs(top.price - e.price) < 0.01;
+      if (samePrice) for (const k of kindsOf(e)) if (!top.kinds.includes(k)) top.kinds.push(k);
+    }
+    const ev = [...first.values()];
     const ic = { is_all_time_low: ["🔻", "lowest price ever"], high_discount: ["🏷️", "high discount"], target_hit: ["🎯", "target price reached"] };
     const row = (e) => {
-      const [i, lbl] = ic[e.kind] || ["•", e.kind], s = bySet[e.set_number] || { set_number: e.set_number, name: e.name };
+      const kinds = e.kinds;
+      const i = kinds.map((k) => (ic[k] || ["•"])[0]).join(""), lbl = kinds.map((k) => t((ic[k] || [null, k])[1])).join(" · ");
+      const s = bySet[e.set_number] || { set_number: e.set_number, name: e.name };
       const price = e.price != null ? e.price : s.best_price, shop = e.retailer || s.best_retailer;
       const url = e.url || (shop && s.offers && s.offers[shop] && s.offers[shop].url) || s.best_url;
       const shopName = shop ? esc(this.state.data.retailers[shop] || shop) : "";
@@ -1175,7 +1188,7 @@ class LegoTrackerPanel extends HTMLElement {
       const score = e.score != null ? e.score : s.deal_score;
       const tags = `${disc != null && disc > 0 ? `<span class="badge red">−${Math.round(disc)}%</span>` : ""}${score != null ? `<span class="badge grey" title="${esc(t("Deal score"))}">⭐ ${Math.round(score)}</span>` : ""}`;
       return `<li class="tlr" data-set="${esc(e.set_number)}"><div class="tthumb img">${this.img(s)}${bySet[e.set_number] ? this.cornerBtns(s) : ""}</div><div class="tbody"><b><span class="ic">${i}</span> ${esc(s.name || e.name || e.set_number)}</b>
-        <div style="display:flex;gap:4px;flex-wrap:wrap;margin:2px 0">${tags}</div><div>${esc(t(lbl))} · <b>${EUR(price)}</b>${now}${shopName ? ` · ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-stop>${shopName} ↗</a>` : shopName}` : ""}</div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;margin:2px 0">${tags}</div><div>${esc(lbl)} · <b>${EUR(price)}</b>${now}${shopName ? ` · ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-stop>${shopName} ↗</a>` : shopName}` : ""}</div>
         <div class="t">${esc(e.set_number)} · ${DATE(e.ts, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</div></div></li>`;
     };
     return `<div class="panel"><h3>🕒 ${t("Recent deals")}</h3>${ev.length ? `<ul class="tl tlx">${ev.slice(0, 12).map(row).join("")}</ul>` : `<p>${t("Nothing reported yet. New lowest prices, high discounts and reached target prices appear here.")}</p>`}</div>`;

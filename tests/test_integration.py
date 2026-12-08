@@ -3441,3 +3441,114 @@ async def test_piece_counts_read_wrongly_are_removed(hass: HomeAssistant, entry,
                             "30668": {"rrp": 3.99, "pieces": 6}})
     c._fix_piece_counts()
     assert "pieces" not in c.store["sets"]["10256"] and c.store["sets"]["10281"]["pieces"] == 7 and c.store["sets"]["30668"]["pieces"] == 6
+
+
+async def test_recent_deals_have_one_line_per_price(hass: HomeAssistant, entry, no_network):
+    """A price that is the lowest ever and a high discount at once is one line under Recent deals, while the
+    Home Assistant events for automations still fire one by one."""
+    c = await _setup(hass, entry)
+    await hass.services.async_call(DOMAIN, "add_set", {"set_number": "10311", "rrp": 50}, blocking=True)
+    fired = []
+    for ev in ("lego_tracker_new_all_time_low", "lego_tracker_high_discount", "lego_tracker_target_price_reached"):
+        hass.bus.async_listen(ev, lambda e: fired.append(e.event_type))
+    c.store["events"] = []
+    before = {"best_price": 50.0}
+    after = {"best_price": 30.0, "discount_rrp": 40, "is_all_time_low": True, "high_discount": True, "deal_score": 80}
+    c._fire_events("10311", before, after)
+    await hass.async_block_till_done()
+    assert sorted(fired) == ["lego_tracker_high_discount", "lego_tracker_new_all_time_low"]
+    assert len(c.store["events"]) == 1
+    ev = c.store["events"][0]
+    assert ev["kind"] == "is_all_time_low" and ev["kinds"] == ["is_all_time_low", "high_discount"]
+    c._fire_events("10311", before, after)                     # the same day again: nothing new
+    assert len(c.store["events"]) == 1
+    # later the target is reached too, while the price is still the lowest ever with a high discount: the new line
+    # lists all three, so showing only the newest line per set loses nothing
+    c._fire_events("10311", after, {**after, "target_hit": True})
+    assert c.store["events"][-1]["kinds"] == ["target_hit", "is_all_time_low", "high_discount"]
+
+
+async def test_a_stored_price_far_below_the_other_shops_is_cleaned_up(hass: HomeAssistant, entry, no_network):
+    """A price that got in before the stricter check (€74.50 for a €299.99 set the other shops sell for about
+    €300) is held back once as a suspicious price, and its points leave the history: no more 75 % deal."""
+    c = await _setup(hass, entry)
+    await hass.services.async_call(DOMAIN, "add_set", {"set_number": "10326", "rrp": 299.99}, blocking=True)
+    day = 86400
+    c.store["offers"]["10326"] = {
+        "amazon_be": {"url": "https://www.amazon.com.be/dp/B0CGY1FSH8", "available": True, "last_price": 74.5,
+                      "history": [[1_700_000_000, 299.0], [1_700_000_000 + day, 73.07], [1_700_000_000 + 2 * day, 74.5]]},
+        "bol": {"url": "https://www.bol.com/nl/nl/p/x/1/", "available": True, "last_price": 319.0, "history": [[1_700_000_000, 319.0]]},
+        "amazon_nl": {"url": "https://www.amazon.nl/dp/x", "available": True, "last_price": 329.0, "history": [[1_700_000_000, 329.0]]},
+        "amazon_de": {"url": "https://www.amazon.de/dp/x", "available": True, "last_price": 298.0, "history": [[1_700_000_000, 298.0]],
+                      "approved": 298.0},
+    }
+    c._drop_far_below_prices()
+    be = c.store["offers"]["10326"]["amazon_be"]
+    assert be["available"] is False and be["last_price"] is None and be["suspect"]["price"] == 74.5
+    assert "suspicious price" in be["error"]                                   # listed under Open errors
+    assert any("suspicious price" in e.get("message", "") and e.get("retailer") == "amazon_be" for e in c.store.get("activity", []))
+    assert be["history"] == [[1_700_000_000, 299.0]]
+    assert c.store["offers"]["10326"]["bol"]["last_price"] == 319.0           # the other shops stay as they are
+    st = c.compute()["statuses"]["10326"]
+    assert st["best_price"] == 298.0 and st["all_time_low"] >= 298.0
+    # a price you enter by hand (no link) is yours: it is never held back, also not at the next startup
+    c.report_price(79.0, set_number="10326", retailer="amazon_be")
+    assert c.store["offers"]["10326"]["amazon_be"]["approved"] == 79.0
+    c._drop_far_below_prices()
+    assert c.store["offers"]["10326"]["amazon_be"]["last_price"] == 79.0
+
+
+async def test_prices_entered_by_hand_survive_startup_and_the_history_cleanup(hass: HomeAssistant, entry, no_network):
+    """A price you entered by hand stays, also one entered before 1.2.4 (only the logbook knows it) and one far
+    under 20 % of the RRP: through the whole startup (load, cleanup) and the link check's history cleanup."""
+    from custom_components.lego_tracker.models import add_activity, clean_history
+
+    c = await _setup(hass, entry)
+    await hass.services.async_call(DOMAIN, "add_set", {"set_number": "10326", "rrp": 100}, blocking=True)
+    shops = {r: {"url": f"https://www.{r}.example/p/10326", "available": True, "last_price": 100.0,
+                 "history": [[1_700_000_000, 100.0]]} for r in ("bol", "amazon_nl")}
+    # entered by hand before 1.2.4: no 'approved' on the offer, only the logbook line
+    shops["amazon_be"] = {"url": "https://www.amazon.com.be/dp/x", "available": True, "last_price": 30.0,
+                          "history": [[1_700_000_000, 30.0]]}
+    c.store["offers"]["10326"] = shops
+    add_activity(c.store, "ok", "user", "price €30.00 entered by hand", set_number="10326", retailer="amazon_be", price=30.0)
+    await c._store.async_save(c.store)
+    await c.async_load()                                         # the full startup path
+    be = c.store["offers"]["10326"]["amazon_be"]
+    assert be["last_price"] == 30.0 and be["available"] and be["history"] == [[1_700_000_000, 30.0]]
+    assert be["approved"] == 30.0 and "suspect" not in be
+    # entered by hand now: €10 is under 20 % of the €100 RRP, the history cleanup of the link check keeps it too
+    c.report_price(10.0, set_number="10326", retailer="amazon_be")
+    assert clean_history(be, 100) == 0
+    assert be["last_price"] == 10.0 and be["history"][-1][1] == 10.0
+
+
+async def test_hand_entered_prices_without_a_trace_come_back_when_approved(hass: HomeAssistant, entry, no_network):
+    """Two prices entered by hand before 1.2.4: one after an earlier approval of another price (still found in the
+    logbook), and one whose logbook line is gone. The first is kept; the second is held back at startup, but its
+    history points come back when you approve it."""
+    from custom_components.lego_tracker.models import add_activity
+
+    c = await _setup(hass, entry)
+    await hass.services.async_call(DOMAIN, "add_set", {"set_number": "10326", "rrp": 100}, blocking=True)
+    others = {r: {"url": f"https://www.{r}.example/p/10326", "available": True, "last_price": 100.0,
+                  "history": [[1_700_000_000, 100.0]]} for r in ("bol", "amazon_nl")}
+    c.store["offers"]["10326"] = {
+        **others,
+        # approved €30 earlier, later €10 entered by hand (the logbook still has that line)
+        "amazon_be": {"url": "https://www.amazon.com.be/dp/x", "available": True, "last_price": 10.0, "approved": 30.0,
+                      "history": [[1_700_000_000, 30.0], [1_700_086_400, 10.0]]},
+        # €20 entered by hand so long ago that the logbook line was pruned
+        "amazon_de": {"url": "https://www.amazon.de/dp/x", "available": True, "last_price": 20.0,
+                      "history": [[1_700_000_000, 20.0], [1_700_086_400, 20.5]]},
+    }
+    add_activity(c.store, "ok", "user", "price €10.00 entered by hand", set_number="10326", retailer="amazon_be", price=10.0)
+    await c._store.async_save(c.store)
+    await c.async_load()
+    be, de = c.store["offers"]["10326"]["amazon_be"], c.store["offers"]["10326"]["amazon_de"]
+    assert be["last_price"] == 10.0 and be["approved"] == 10.0 and be["history"][-1] == [1_700_086_400, 10.0]
+    assert de["last_price"] is None and de["history"] == [] and de["held_history"] == [[1_700_000_000, 20.0], [1_700_086_400, 20.5]]
+    c.approve_price("10326", "amazon_de")                       # you confirm it was yours
+    de = c.store["offers"]["10326"]["amazon_de"]
+    assert de["last_price"] == 20.0 and "held_history" not in de
+    assert [p[1] for p in de["history"][:2]] == [20.0, 20.5]

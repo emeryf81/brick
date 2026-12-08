@@ -1569,6 +1569,7 @@
 "succeeded": "성공",
 "suspicious": "의심",
 "suspicious link: {reason}": "의심스러운 링크: {reason}",
+"suspicious price €{price} (far below the other shops) ignored": "의심스러운 가격 €{price} (다른 쇼핑몰보다 훨씬 낮음) 무시됨",
 "suspicious price €{price} (far from €{usual}) ignored": "의심스러운 가격 €{price} (€{usual}와(과) 차이가 큼) 무시됨",
 "suspicious price €{price} (over 4× RRP) ignored": "의심스러운 가격 €{price} (권장가의 4배 초과) 무시됨",
 "suspicious price €{price} (under 20% of RRP) ignored": "의심스러운 가격 €{price} (권장가의 20% 미만) 무시됨",

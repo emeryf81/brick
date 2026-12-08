@@ -1569,6 +1569,7 @@
 "succeeded": "berhasil",
 "suspicious": "mencurigakan",
 "suspicious link: {reason}": "tautan mencurigakan: {reason}",
+"suspicious price €{price} (far below the other shops) ignored": "harga mencurigakan €{price} (jauh di bawah toko lain) diabaikan",
 "suspicious price €{price} (far from €{usual}) ignored": "harga mencurigakan €{price} (jauh dari €{usual}) diabaikan",
 "suspicious price €{price} (over 4× RRP) ignored": "harga mencurigakan €{price} (lebih dari 4× harga resmi) diabaikan",
 "suspicious price €{price} (under 20% of RRP) ignored": "harga mencurigakan €{price} (di bawah 20% harga resmi) diabaikan",

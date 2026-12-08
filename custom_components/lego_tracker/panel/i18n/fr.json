@@ -1569,6 +1569,7 @@
 "succeeded": "réussi",
 "suspicious": "suspect",
 "suspicious link: {reason}": "lien suspect : {reason}",
+"suspicious price €{price} (far below the other shops) ignored": "prix suspect de {price} € (bien en dessous des autres boutiques) ignoré",
 "suspicious price €{price} (far from €{usual}) ignored": "prix suspect €{price} (loin de €{usual}) ignoré",
 "suspicious price €{price} (over 4× RRP) ignored": "prix suspect €{price} (plus de 4× le prix conseillé) ignoré",
 "suspicious price €{price} (under 20% of RRP) ignored": "prix suspect €{price} (moins de 20 % du prix conseillé) ignoré",

@@ -181,7 +181,7 @@ def ws_overview(hass, connection, msg):
         "summary": (coord.data or coord.compute())["summary"],
         "wishlist": (coord.data or coord.compute())["wishlist"],
         "analytics": (coord.data or coord.compute())["analytics"],
-        "events": list(reversed(coord.store.get("events", [])[-40:])),
+        "events": list(reversed(coord.store.get("events", [])[-120:])),   # the panel shows each set once
         "retailer_stats": coord.retailer_stats(),
         **coord.job_info(),
         "language": coord.language, "languages": _languages(),

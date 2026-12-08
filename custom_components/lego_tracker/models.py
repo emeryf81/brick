@@ -237,11 +237,14 @@ def clean_history(offer: dict[str, Any], rrp: float | None) -> int:
         return 0
     hist = offer.get("history", [])
     manual = (offer.get("manual_price") or {}).get("price")
-    keep = [h for h in hist if rrp * 0.2 <= h[1] <= rrp * 4 or (manual and abs(h[1] - manual) < 0.005)]
+    # a price you typed or approved (e.g. one you entered by hand) is yours, also far from the RRP
+    yours = lambda p: (manual and abs(p - manual) < 0.005) or approved_like(p, offer)  # noqa: E731
+    keep = [h for h in hist if rrp * 0.2 <= h[1] <= rrp * 4 or yours(h[1])]
     removed = len(hist) - len(keep)
     if removed:
         offer["history"] = keep
-        if offer.get("last_price") is not None and not rrp * 0.2 <= offer["last_price"] <= rrp * 4:
+        lp = offer.get("last_price")
+        if lp is not None and not rrp * 0.2 <= lp <= rrp * 4 and not yours(lp):
             offer["last_price"] = keep[-1][1] if keep else None
             offer["available"] = bool(keep) and offer.get("available", False)
     return removed
@@ -286,28 +289,52 @@ def agreeing_group(prices: list[float]) -> list[float]:
     return []
 
 
+FAR_BELOW = 0.35        # a price under 35 % of what the other shops agree on is another product, not a deal
+
+
+def far_below_limit(rrp: float | None, others: list[float]) -> float | None:
+    """The price under which an offer is far below the other shops: two or more shops that agree with each other
+    (and, with an RRP, a price that is also under half the RRP). None without such shops."""
+    group = agreeing_group(others)
+    if not group:
+        return None
+    limit = median(group) * FAR_BELOW
+    return min(limit, rrp * 0.5) if rrp else limit
+
+
+def trusted_rrp(rrp: float | None, others: list[float]) -> float | None:
+    """The RRP, unless shops that agree with each other contradict it (e.g. 16499 for 164,99)."""
+    group = agreeing_group(others or [])
+    if rrp and group and not 0.25 <= rrp / median(group) <= 4:
+        return None
+    return rrp
+
+
+def approved_like(price: float, offer: dict[str, Any]) -> bool:
+    """You approved a price like this one (within 25 %) for this link: the shop really asks it."""
+    ap = offer.get("approved")
+    return bool(ap and abs(price - ap) <= ap * 0.25)
+
+
 def is_suspicious_price(price: float, lego_set: dict[str, Any], offer: dict[str, Any],
                         others: list[float] | None = None) -> str | None:
     """Catch parse errors (accessory/marketplace/multi-pack prices, cents read without the comma) before
     they pollute history. Without an RRP the other shops' prices for the same set are the yardstick, so a
     new set (no RRP, no history yet) is checked too."""
-    ap = offer.get("approved")
-    if ap and abs(price - ap) <= ap * 0.25:
-        return None              # you approved a price like this for this link: the shop really asks it
-    rrp = lego_set.get("rrp")
-    group = agreeing_group(others or [])
-    if rrp and group and not 0.25 <= rrp / median(group) <= 4:
-        rrp = None               # shops that agree contradict the RRP (e.g. 16499 for 164,99): don't trust the RRP
+    if approved_like(price, offer):
+        return None
+    rrp = trusted_rrp(lego_set.get("rrp"), others or [])
     if not rrp and others:
         mid = median(others)
         # far above the others: e.g. cents read without the comma
         if price > mid * 4:
             return T("suspicious price €{price} (far from €{usual}) ignored", price=f"{price:.2f}", usual=f"{mid:.2f}")
-        # far below needs two other shops that agree with each other (an accessory, not one odd quote); the lowest
-        # such group counts, also when the others form two groups ([100, 100, 400, 400])
-        group = agreeing_group(others)
-        if group and price < median(group) * 0.25:
-            return T("suspicious price €{price} (far from €{usual}) ignored", price=f"{price:.2f}", usual=f"{median(group):.2f}")
+    # far below what at least two other shops agree on: an accessory, a part or a used copy (e.g. €74.50 while three
+    # shops ask €298 to €329 for a €299.99 set), also when it is just above 20 % of the RRP. The lowest agreeing group
+    # counts, also when the others form two groups ([100, 100, 400, 400]). The same rule clears stored prices.
+    if others and (limit := far_below_limit(rrp, others)) and price < limit:
+        return T("suspicious price €{price} (far from €{usual}) ignored", price=f"{price:.2f}",
+                 usual=f"{median(agreeing_group(others)):.2f}")
     if rrp and price < rrp * 0.2:
         return T("suspicious price €{price} (under 20% of RRP) ignored", price=f"{price:.2f}")
     if rrp and price > rrp * 4:
