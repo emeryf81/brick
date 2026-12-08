@@ -286,6 +286,19 @@ def agreeing_group(prices: list[float]) -> list[float]:
     return []
 
 
+FAR_BELOW = 0.35        # a price under 35 % of what the other shops agree on is another product, not a deal
+
+
+def far_below_limit(rrp: float | None, others: list[float]) -> float | None:
+    """The price under which an offer is far below the other shops: two or more shops that agree with each other
+    (and, with an RRP, a price that is also under half the RRP). None without such shops."""
+    group = agreeing_group(others)
+    if not group:
+        return None
+    limit = median(group) * FAR_BELOW
+    return min(limit, rrp * 0.5) if rrp else limit
+
+
 def is_suspicious_price(price: float, lego_set: dict[str, Any], offer: dict[str, Any],
                         others: list[float] | None = None) -> str | None:
     """Catch parse errors (accessory/marketplace/multi-pack prices, cents read without the comma) before
@@ -308,6 +321,11 @@ def is_suspicious_price(price: float, lego_set: dict[str, Any], offer: dict[str,
         group = agreeing_group(others)
         if group and price < median(group) * 0.25:
             return T("suspicious price €{price} (far from €{usual}) ignored", price=f"{price:.2f}", usual=f"{median(group):.2f}")
+    # far below what the other shops agree on: an accessory, a part or a used copy (e.g. €74.50 while three shops ask
+    # €298 to €329 for a €299.99 set), also when it is just above 20 % of the RRP
+    if rrp and others and (limit := far_below_limit(rrp, others)) and price < limit:
+        return T("suspicious price €{price} (far from €{usual}) ignored", price=f"{price:.2f}",
+                 usual=f"{median(agreeing_group(others)):.2f}")
     if rrp and price < rrp * 0.2:
         return T("suspicious price €{price} (under 20% of RRP) ignored", price=f"{price:.2f}")
     if rrp and price > rrp * 4:

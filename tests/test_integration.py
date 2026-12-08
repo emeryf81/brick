@@ -3462,3 +3462,26 @@ async def test_recent_deals_have_one_line_per_price(hass: HomeAssistant, entry, 
     assert ev["kind"] == "is_all_time_low" and ev["kinds"] == ["is_all_time_low", "high_discount"]
     c._fire_events("10311", before, after)                     # the same day again: nothing new
     assert len(c.store["events"]) == 1
+
+
+async def test_a_stored_price_far_below_the_other_shops_is_cleaned_up(hass: HomeAssistant, entry, no_network):
+    """A price that got in before the stricter check (€74.50 for a €299.99 set the other shops sell for about
+    €300) is held back once as a suspicious price, and its points leave the history: no more 75 % deal."""
+    c = await _setup(hass, entry)
+    await hass.services.async_call(DOMAIN, "add_set", {"set_number": "10326", "rrp": 299.99}, blocking=True)
+    day = 86400
+    c.store["offers"]["10326"] = {
+        "amazon_be": {"url": "https://www.amazon.com.be/dp/B0CGY1FSH8", "available": True, "last_price": 74.5,
+                      "history": [[1_700_000_000, 299.0], [1_700_000_000 + day, 73.07], [1_700_000_000 + 2 * day, 74.5]]},
+        "bol": {"url": "https://www.bol.com/nl/nl/p/x/1/", "available": True, "last_price": 319.0, "history": [[1_700_000_000, 319.0]]},
+        "amazon_nl": {"url": "https://www.amazon.nl/dp/x", "available": True, "last_price": 329.0, "history": [[1_700_000_000, 329.0]]},
+        "amazon_de": {"url": "https://www.amazon.de/dp/x", "available": True, "last_price": 298.0, "history": [[1_700_000_000, 298.0]],
+                      "approved": 298.0},
+    }
+    c._drop_far_below_prices()
+    be = c.store["offers"]["10326"]["amazon_be"]
+    assert be["available"] is False and be["last_price"] is None and be["suspect"]["price"] == 74.5
+    assert be["history"] == [[1_700_000_000, 299.0]]
+    assert c.store["offers"]["10326"]["bol"]["last_price"] == 319.0           # the other shops stay as they are
+    st = c.compute()["statuses"]["10326"]
+    assert st["best_price"] == 298.0 and st["all_time_low"] >= 298.0

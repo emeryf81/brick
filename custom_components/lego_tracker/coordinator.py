@@ -34,7 +34,7 @@ from .const import (
     STORAGE_VERSION,
 )
 from .models import (
-    add_activity, add_event, clean_history, collection_analytics, link_check, collection_rows, collection_series, is_suspicious_price, collection_summary, COLLECTION_COLUMNS, rows_to_csv, validate_backup, wishlist_summary, is_watched, compute_set_status, new_store, normalize_set_number,
+    add_activity, add_event, clean_history, far_below_limit, collection_analytics, link_check, collection_rows, collection_series, is_suspicious_price, collection_summary, COLLECTION_COLUMNS, rows_to_csv, validate_backup, wishlist_summary, is_watched, compute_set_status, new_store, normalize_set_number,
     offer_price, query_activity, record_price, today_iso, COPY_FIELDS, OPENED, copies, copy_value, sync_copies,
     investment_report, sold_record, sold_summary, SOLD_MAX, set_pieces,
 )
@@ -138,6 +138,7 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._partner_links_to_site()
         self._marketplace_no_price_is_out_of_stock()
         self._fix_lego_rrp()
+        self._drop_far_below_prices()
         self._fix_lost_commas()
         self._fix_piece_counts()
         self._rename_market_source()
@@ -950,6 +951,27 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         for e in (self.store.get("compare", {}).get(MARKET) or {}).values():
             if (nv := new_name(e.get("name"))) != e.get("name"):
                 e["name"] = nv
+
+    def _drop_far_below_prices(self) -> None:
+        """A shop price far below what the other shops agree on was another product (an accessory, a part, a used
+        copy): it is held back as a suspicious price you can approve, and its points leave the price history, so it no
+        longer makes a 75 % deal or a wrong lowest price ever. Prices you typed or approved are left alone."""
+        for num, offers in self.store["offers"].items():
+            s = self.store["sets"].get(num) or {}
+            now = {rid: o["last_price"] for rid, o in offers.items() if o.get("available") and o.get("last_price")}
+            for rid, price in now.items():
+                o = offers[rid]
+                if o.get("manual_price") or o.get("approved"):
+                    continue
+                limit = far_below_limit(s.get("rrp"), [p for r, p in now.items() if r != rid])
+                if not limit or price >= limit:
+                    continue
+                o["suspect"] = {"price": price, "ts": time.time(),
+                                "reason": T("suspicious price €{price} (far below the other shops) ignored", price=f"{price:.2f}")}
+                o["last_price"], o["available"] = None, False
+                o["history"] = [p for p in o.get("history", []) if p[1] >= limit]
+                self.log("warning", "price", T("€{price} held back: far below the other shops (another product?)",
+                                               price=f"{price:.2f}"), set_number=num, retailer=rid, url=o.get("url"), source="server")
 
     def _fix_lego_rrp(self) -> None:
         """Once (1.0.0): earlier versions took every price of the official shop as the RRP, so a promotion could become it.
