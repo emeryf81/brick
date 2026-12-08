@@ -2586,15 +2586,19 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if before.get("best_price") != after.get("best_price"):
                 self.hass.async_create_task(self.notifier.on_set_change(num, dict(before), dict(after)))
             return
-        for flag, event in (("is_all_time_low", EVENT_NEW_LOW), ("high_discount", EVENT_HIGH_DISCOUNT),
-                            ("target_hit", EVENT_TARGET_HIT)):
+        kinds = []
+        for flag, event in (("target_hit", EVENT_TARGET_HIT), ("is_all_time_low", EVENT_NEW_LOW),
+                            ("high_discount", EVENT_HIGH_DISCOUNT)):
             key = (num, flag + day)
             if after.get(flag) and not before.get(flag) and key not in self._alerted:
                 self._alerted.add(key)
                 self.hass.bus.async_fire(event, payload)
-                self.store["sets"][num]["last_deal"] = time.time()      # sort deals by when they came in
-                add_event(self.store, flag, {k: payload[k] for k in ("set_number", "name", "price", "retailer", "url")}
-                          | {"discount": payload["discount"], "score": after.get("deal_score")})
+                kinds.append(flag)
+        if kinds:
+            # one line under Recent deals for this price, whatever it reached (lowest ever, discount, target)
+            self.store["sets"][num]["last_deal"] = time.time()      # sort deals by when they came in
+            add_event(self.store, kinds[0], {k: payload[k] for k in ("set_number", "name", "price", "retailer", "url")}
+                      | {"kinds": kinds, "discount": payload["discount"], "score": after.get("deal_score")})
         if before.get("best_price") != after.get("best_price") or any(
                 before.get(k) != after.get(k) for k in ("is_all_time_low", "target_hit", "retiring_soon", "deal_score")):
             self.hass.async_create_task(self.notifier.on_set_change(num, dict(before), dict(after)))

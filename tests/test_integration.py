@@ -3441,3 +3441,24 @@ async def test_piece_counts_read_wrongly_are_removed(hass: HomeAssistant, entry,
                             "30668": {"rrp": 3.99, "pieces": 6}})
     c._fix_piece_counts()
     assert "pieces" not in c.store["sets"]["10256"] and c.store["sets"]["10281"]["pieces"] == 7 and c.store["sets"]["30668"]["pieces"] == 6
+
+
+async def test_recent_deals_have_one_line_per_price(hass: HomeAssistant, entry, no_network):
+    """A price that is the lowest ever and a high discount at once is one line under Recent deals, while the
+    Home Assistant events for automations still fire one by one."""
+    c = await _setup(hass, entry)
+    await hass.services.async_call(DOMAIN, "add_set", {"set_number": "10311", "rrp": 50}, blocking=True)
+    fired = []
+    for ev in ("lego_tracker_new_all_time_low", "lego_tracker_high_discount", "lego_tracker_target_price_reached"):
+        hass.bus.async_listen(ev, lambda e: fired.append(e.event_type))
+    c.store["events"] = []
+    before = {"best_price": 50.0}
+    after = {"best_price": 30.0, "discount_rrp": 40, "is_all_time_low": True, "high_discount": True, "deal_score": 80}
+    c._fire_events("10311", before, after)
+    await hass.async_block_till_done()
+    assert sorted(fired) == ["lego_tracker_high_discount", "lego_tracker_new_all_time_low"]
+    assert len(c.store["events"]) == 1
+    ev = c.store["events"][0]
+    assert ev["kind"] == "is_all_time_low" and ev["kinds"] == ["is_all_time_low", "high_discount"]
+    c._fire_events("10311", before, after)                     # the same day again: nothing new
+    assert len(c.store["events"]) == 1

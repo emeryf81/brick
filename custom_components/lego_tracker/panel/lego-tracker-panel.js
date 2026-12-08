@@ -1163,10 +1163,14 @@ class LegoTrackerPanel extends HTMLElement {
     return `<div class="panel"><h3>🎚️ ${t("When is it a deal?")}</h3><p>${t("Discount vs. RRP of at least {pct}, or lowest price ever, target price reached, or deal score ≥ 70.", { pct: `<b id="thrv">${this.state.threshold}%</b>` })}</p><input id="thr" type="range" min="5" max="70" step="5" value="${this.state.threshold}" style="width:100%"><p style="margin-top:8px;font-size:12px">${t("The default threshold is set under Manage → Settings (now {pct}%).", { pct: this.state.data.threshold })}</p></div>`;
   }
   timeline() {
-    const ev = this.state.data.events || [], bySet = Object.fromEntries(this.sets.map((x) => [x.set_number, x]));
+    const bySet = Object.fromEntries(this.sets.map((x) => [x.set_number, x]));
+    // newest first, every set once: a set that reached several things (or reached one again) is one line
+    const seen = new Set(), ev = (this.state.data.events || []).filter((e) => !seen.has(e.set_number) && seen.add(e.set_number));
     const ic = { is_all_time_low: ["🔻", "lowest price ever"], high_discount: ["🏷️", "high discount"], target_hit: ["🎯", "target price reached"] };
     const row = (e) => {
-      const [i, lbl] = ic[e.kind] || ["•", e.kind], s = bySet[e.set_number] || { set_number: e.set_number, name: e.name };
+      const kinds = Array.isArray(e.kinds) && e.kinds.length ? e.kinds : [e.kind];
+      const i = kinds.map((k) => (ic[k] || ["•"])[0]).join(""), lbl = kinds.map((k) => t((ic[k] || [null, k])[1])).join(" · ");
+      const s = bySet[e.set_number] || { set_number: e.set_number, name: e.name };
       const price = e.price != null ? e.price : s.best_price, shop = e.retailer || s.best_retailer;
       const url = e.url || (shop && s.offers && s.offers[shop] && s.offers[shop].url) || s.best_url;
       const shopName = shop ? esc(this.state.data.retailers[shop] || shop) : "";
@@ -1175,7 +1179,7 @@ class LegoTrackerPanel extends HTMLElement {
       const score = e.score != null ? e.score : s.deal_score;
       const tags = `${disc != null && disc > 0 ? `<span class="badge red">−${Math.round(disc)}%</span>` : ""}${score != null ? `<span class="badge grey" title="${esc(t("Deal score"))}">⭐ ${Math.round(score)}</span>` : ""}`;
       return `<li class="tlr" data-set="${esc(e.set_number)}"><div class="tthumb img">${this.img(s)}${bySet[e.set_number] ? this.cornerBtns(s) : ""}</div><div class="tbody"><b><span class="ic">${i}</span> ${esc(s.name || e.name || e.set_number)}</b>
-        <div style="display:flex;gap:4px;flex-wrap:wrap;margin:2px 0">${tags}</div><div>${esc(t(lbl))} · <b>${EUR(price)}</b>${now}${shopName ? ` · ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-stop>${shopName} ↗</a>` : shopName}` : ""}</div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;margin:2px 0">${tags}</div><div>${esc(lbl)} · <b>${EUR(price)}</b>${now}${shopName ? ` · ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-stop>${shopName} ↗</a>` : shopName}` : ""}</div>
         <div class="t">${esc(e.set_number)} · ${DATE(e.ts, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</div></div></li>`;
     };
     return `<div class="panel"><h3>🕒 ${t("Recent deals")}</h3>${ev.length ? `<ul class="tl tlx">${ev.slice(0, 12).map(row).join("")}</ul>` : `<p>${t("Nothing reported yet. New lowest prices, high discounts and reached target prices appear here.")}</p>`}</div>`;

@@ -24,8 +24,9 @@ function panelFor(events) {
   return { panel, content, context };
 }
 
-function event(kind) {
-  return { kind, set_number: "10281", name: "Bonsai", price: 30, ts: 1700000000 };
+let nextSet = 10281;
+function event(kind, setNumber = String(nextSet++)) {
+  return { kind, set_number: setNumber, name: "Bonsai", price: 30, ts: 1700000000 };
 }
 
 test("stored event kinds cannot inject HTML through renderContent", () => {
@@ -47,6 +48,15 @@ test("supported event kinds keep their labels and icons", () => {
   for (const label of ["🔻", "lowest price ever", "🏷️", "high discount", "🎯", "target price reached", "Bonsai"]) {
     assert.ok(content.innerHTML.includes(label));
   }
+});
+
+test("every set is one line under Recent deals, with everything it reached", () => {
+  const newest = { ...event("is_all_time_low", "10311"), kinds: ["is_all_time_low", "high_discount"], price: 25 };
+  const { panel, content } = panelFor([newest, event("high_discount", "10311"), event("target_hit", "42143")]);
+  panel.renderContent();
+  assert.equal((content.innerHTML.match(/data-set="10311"/g) || []).length, 1);
+  assert.equal((content.innerHTML.match(/data-set="42143"/g) || []).length, 1);
+  assert.ok(content.innerHTML.includes("🔻🏷️") && content.innerHTML.includes("lowest price ever · high discount"));
 });
 
 test("event labels are escaped after translation", () => {
