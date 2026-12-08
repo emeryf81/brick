@@ -3521,3 +3521,34 @@ async def test_prices_entered_by_hand_survive_startup_and_the_history_cleanup(ha
     c.report_price(10.0, set_number="10326", retailer="amazon_be")
     assert clean_history(be, 100) == 0
     assert be["last_price"] == 10.0 and be["history"][-1][1] == 10.0
+
+
+async def test_hand_entered_prices_without_a_trace_come_back_when_approved(hass: HomeAssistant, entry, no_network):
+    """Two prices entered by hand before 1.2.4: one after an earlier approval of another price (still found in the
+    logbook), and one whose logbook line is gone. The first is kept; the second is held back at startup, but its
+    history points come back when you approve it."""
+    from custom_components.lego_tracker.models import add_activity
+
+    c = await _setup(hass, entry)
+    await hass.services.async_call(DOMAIN, "add_set", {"set_number": "10326", "rrp": 100}, blocking=True)
+    others = {r: {"url": f"https://www.{r}.example/p/10326", "available": True, "last_price": 100.0,
+                  "history": [[1_700_000_000, 100.0]]} for r in ("bol", "amazon_nl")}
+    c.store["offers"]["10326"] = {
+        **others,
+        # approved €30 earlier, later €10 entered by hand (the logbook still has that line)
+        "amazon_be": {"url": "https://www.amazon.com.be/dp/x", "available": True, "last_price": 10.0, "approved": 30.0,
+                      "history": [[1_700_000_000, 30.0], [1_700_086_400, 10.0]]},
+        # €20 entered by hand so long ago that the logbook line was pruned
+        "amazon_de": {"url": "https://www.amazon.de/dp/x", "available": True, "last_price": 20.0,
+                      "history": [[1_700_000_000, 20.0], [1_700_086_400, 20.5]]},
+    }
+    add_activity(c.store, "ok", "user", "price €10.00 entered by hand", set_number="10326", retailer="amazon_be", price=10.0)
+    await c._store.async_save(c.store)
+    await c.async_load()
+    be, de = c.store["offers"]["10326"]["amazon_be"], c.store["offers"]["10326"]["amazon_de"]
+    assert be["last_price"] == 10.0 and be["approved"] == 10.0 and be["history"][-1] == [1_700_086_400, 10.0]
+    assert de["last_price"] is None and de["history"] == [] and de["held_history"] == [[1_700_000_000, 20.0], [1_700_086_400, 20.5]]
+    c.approve_price("10326", "amazon_de")                       # you confirm it was yours
+    de = c.store["offers"]["10326"]["amazon_de"]
+    assert de["last_price"] == 20.0 and "held_history" not in de
+    assert [p[1] for p in de["history"][:2]] == [20.0, 20.5]

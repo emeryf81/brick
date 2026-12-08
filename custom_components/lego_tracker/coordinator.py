@@ -624,6 +624,8 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             raise LocalizedError("There is no suspicious price to approve for this shop.")
         price = float(offer.pop("suspect")["price"])
         before = self.compute()["statuses"].get(num, {})
+        if held := offer.pop("held_history", None):      # points held back at startup come back with the price
+            offer["history"] = sorted(offer.get("history", []) + held, key=lambda p: p[0])
         offer["approved"] = price
         record_price(offer, price)
         offer["last_ok"], offer["error"] = offer.get("last_checked") or time.time(), None
@@ -962,7 +964,7 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         for num, offers in self.store["offers"].items():
             s = self.store["sets"].get(num) or {}
             for rid, o in offers.items():
-                if not o.get("approved") and o.get("last_price") and (num, rid, round(o["last_price"], 2)) in by_hand:
+                if o.get("last_price") and not approved_like(o["last_price"], o) and (num, rid, round(o["last_price"], 2)) in by_hand:
                     o["approved"] = o["last_price"]
             now = {rid: o["last_price"] for rid, o in offers.items() if o.get("available") and o.get("last_price")}
             for rid, price in now.items():
@@ -975,6 +977,10 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 reason = T("suspicious price €{price} (far below the other shops) ignored", price=f"{price:.2f}")
                 o["suspect"] = {"price": price, "ts": time.time(), "reason": reason}
                 o["last_price"], o["available"], o["error"] = None, False, reason     # listed under Open errors too
+                # the points leave the history but are kept aside: approving the price brings them back (the logbook may
+                # no longer know a price you entered by hand long ago)
+                held = [p for p in o.get("history", []) if p[1] < limit]
+                o["held_history"] = [list(p) for p in sorted({tuple(p) for p in o.get("held_history", []) + held})]
                 o["history"] = [p for p in o.get("history", []) if p[1] >= limit]
                 self.log("warning", "price", reason, set_number=num, retailer=rid, url=o.get("url"), price=price, source="server")
 
