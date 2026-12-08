@@ -3496,3 +3496,28 @@ async def test_a_stored_price_far_below_the_other_shops_is_cleaned_up(hass: Home
     assert c.store["offers"]["10326"]["amazon_be"]["approved"] == 79.0
     c._drop_far_below_prices()
     assert c.store["offers"]["10326"]["amazon_be"]["last_price"] == 79.0
+
+
+async def test_prices_entered_by_hand_survive_startup_and_the_history_cleanup(hass: HomeAssistant, entry, no_network):
+    """A price you entered by hand stays, also one entered before 1.2.4 (only the logbook knows it) and one far
+    under 20 % of the RRP: through the whole startup (load, cleanup) and the link check's history cleanup."""
+    from custom_components.lego_tracker.models import add_activity, clean_history
+
+    c = await _setup(hass, entry)
+    await hass.services.async_call(DOMAIN, "add_set", {"set_number": "10326", "rrp": 100}, blocking=True)
+    shops = {r: {"url": f"https://www.{r}.example/p/10326", "available": True, "last_price": 100.0,
+                 "history": [[1_700_000_000, 100.0]]} for r in ("bol", "amazon_nl")}
+    # entered by hand before 1.2.4: no 'approved' on the offer, only the logbook line
+    shops["amazon_be"] = {"url": "https://www.amazon.com.be/dp/x", "available": True, "last_price": 30.0,
+                          "history": [[1_700_000_000, 30.0]]}
+    c.store["offers"]["10326"] = shops
+    add_activity(c.store, "ok", "user", "price €30.00 entered by hand", set_number="10326", retailer="amazon_be", price=30.0)
+    await c._store.async_save(c.store)
+    await c.async_load()                                         # the full startup path
+    be = c.store["offers"]["10326"]["amazon_be"]
+    assert be["last_price"] == 30.0 and be["available"] and be["history"] == [[1_700_000_000, 30.0]]
+    assert be["approved"] == 30.0 and "suspect" not in be
+    # entered by hand now: €10 is under 20 % of the €100 RRP, the history cleanup of the link check keeps it too
+    c.report_price(10.0, set_number="10326", retailer="amazon_be")
+    assert clean_history(be, 100) == 0
+    assert be["last_price"] == 10.0 and be["history"][-1][1] == 10.0

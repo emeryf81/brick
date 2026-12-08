@@ -956,8 +956,14 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """A shop price far below what the other shops agree on was another product (an accessory, a part, a used
         copy): it is held back as a suspicious price you can approve, and its points leave the price history, so it no
         longer makes a 75 % deal or a wrong lowest price ever. Prices you typed or approved are left alone."""
+        # prices entered by hand before 1.2.4 were not stored as approved: the logbook still knows them
+        by_hand = {(e.get("set_number"), e.get("retailer"), round(e["price"], 2)) for e in self.store.get("activity", [])
+                   if e.get("kind") == "user" and "entered by hand" in (e.get("message") or "") and isinstance(e.get("price"), (int, float))}
         for num, offers in self.store["offers"].items():
             s = self.store["sets"].get(num) or {}
+            for rid, o in offers.items():
+                if not o.get("approved") and o.get("last_price") and (num, rid, round(o["last_price"], 2)) in by_hand:
+                    o["approved"] = o["last_price"]
             now = {rid: o["last_price"] for rid, o in offers.items() if o.get("available") and o.get("last_price")}
             for rid, price in now.items():
                 o, others = offers[rid], [p for r, p in now.items() if r != rid]

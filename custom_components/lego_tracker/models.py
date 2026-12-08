@@ -237,11 +237,14 @@ def clean_history(offer: dict[str, Any], rrp: float | None) -> int:
         return 0
     hist = offer.get("history", [])
     manual = (offer.get("manual_price") or {}).get("price")
-    keep = [h for h in hist if rrp * 0.2 <= h[1] <= rrp * 4 or (manual and abs(h[1] - manual) < 0.005)]
+    # a price you typed or approved (e.g. one you entered by hand) is yours, also far from the RRP
+    yours = lambda p: (manual and abs(p - manual) < 0.005) or approved_like(p, offer)  # noqa: E731
+    keep = [h for h in hist if rrp * 0.2 <= h[1] <= rrp * 4 or yours(h[1])]
     removed = len(hist) - len(keep)
     if removed:
         offer["history"] = keep
-        if offer.get("last_price") is not None and not rrp * 0.2 <= offer["last_price"] <= rrp * 4:
+        lp = offer.get("last_price")
+        if lp is not None and not rrp * 0.2 <= lp <= rrp * 4 and not yours(lp):
             offer["last_price"] = keep[-1][1] if keep else None
             offer["available"] = bool(keep) and offer.get("available", False)
     return removed
