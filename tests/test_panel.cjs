@@ -59,6 +59,16 @@ test("every set is one line under Recent deals, with everything it reached", () 
   assert.ok(content.innerHTML.includes("🔻🏷️") && content.innerHTML.includes("lowest price ever · high discount"));
 });
 
+test("lines of earlier versions for the same set and price are merged into one", () => {
+  const atl = { ...event("is_all_time_low", "10305"), price: 30 }, disc = { ...event("high_discount", "10305"), price: 30 };
+  const older = { ...event("target_hit", "10305"), price: 45 };
+  const { panel, content } = panelFor([disc, atl, older]);
+  panel.renderContent();
+  assert.equal((content.innerHTML.match(/data-set="10305"/g) || []).length, 1);
+  assert.ok(content.innerHTML.includes("high discount · lowest price ever"));
+  assert.ok(!content.innerHTML.includes("target price reached"));     // another price: not this line
+});
+
 test("event labels are escaped after translation", () => {
   const { panel, content, context } = panelFor([event("high_discount")]);
   vm.runInContext('DICT = { "high discount": "Discount <special> & savings" }', context);

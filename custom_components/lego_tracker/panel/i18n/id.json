@@ -1764,7 +1764,6 @@
 "…or paste the contents:": "…atau tempel isinya:",
 "€{old} → €{new}": "€{old} → €{new}",
 "€{price} at {shop}": "€{price} di {shop}",
-"€{price} held back: far below the other shops (another product?)": "€{price} ditahan: jauh di bawah toko lain (produk lain?)",
 "€{price} is less than 35% of the RRP (€{rrp}): probably an accessory, a part or another product.": "€{price} kurang dari 35% harga eceran (€{rrp}): mungkin aksesori, suku cadang, atau produk lain.",
 "€{price} is more than twice the RRP (€{rrp}): a marketplace seller, a bundle or another product?": "€{price} lebih dari dua kali harga eceran (€{rrp}): penjual marketplace, paket, atau produk lain?",
 "−{pct}% vs RRP": "−{pct}% dari harga resmi",

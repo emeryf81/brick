@@ -3462,6 +3462,10 @@ async def test_recent_deals_have_one_line_per_price(hass: HomeAssistant, entry, 
     assert ev["kind"] == "is_all_time_low" and ev["kinds"] == ["is_all_time_low", "high_discount"]
     c._fire_events("10311", before, after)                     # the same day again: nothing new
     assert len(c.store["events"]) == 1
+    # later the target is reached too, while the price is still the lowest ever with a high discount: the new line
+    # lists all three, so showing only the newest line per set loses nothing
+    c._fire_events("10311", after, {**after, "target_hit": True})
+    assert c.store["events"][-1]["kinds"] == ["target_hit", "is_all_time_low", "high_discount"]
 
 
 async def test_a_stored_price_far_below_the_other_shops_is_cleaned_up(hass: HomeAssistant, entry, no_network):
@@ -3481,7 +3485,14 @@ async def test_a_stored_price_far_below_the_other_shops_is_cleaned_up(hass: Home
     c._drop_far_below_prices()
     be = c.store["offers"]["10326"]["amazon_be"]
     assert be["available"] is False and be["last_price"] is None and be["suspect"]["price"] == 74.5
+    assert "suspicious price" in be["error"]                                   # listed under Open errors
+    assert any("suspicious price" in e.get("message", "") and e.get("retailer") == "amazon_be" for e in c.store.get("activity", []))
     assert be["history"] == [[1_700_000_000, 299.0]]
     assert c.store["offers"]["10326"]["bol"]["last_price"] == 319.0           # the other shops stay as they are
     st = c.compute()["statuses"]["10326"]
     assert st["best_price"] == 298.0 and st["all_time_low"] >= 298.0
+    # a price you enter by hand (no link) is yours: it is never held back, also not at the next startup
+    c.report_price(79.0, set_number="10326", retailer="amazon_be")
+    assert c.store["offers"]["10326"]["amazon_be"]["approved"] == 79.0
+    c._drop_far_below_prices()
+    assert c.store["offers"]["10326"]["amazon_be"]["last_price"] == 79.0

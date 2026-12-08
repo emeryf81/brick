@@ -935,5 +935,7 @@ def test_price_far_below_the_other_shops_is_suspicious_also_with_an_rrp():
     assert not is_suspicious_price(74.5, s, {"approved": 74.5}, [298, 319, 329])      # you approved it
     assert not is_suspicious_price(179.99, s, {}, [298, 319, 329])                     # a real 40 % deal
     assert not is_suspicious_price(74.5, s, {}, [298])                                 # one other shop is no yardstick
+    assert is_suspicious_price(30, {}, {}, [100, 100])                                 # without an RRP the same rule
+    assert not is_suspicious_price(40, {}, {}, [100, 100])
     assert far_below_limit(299.99, [298, 319, 329]) == 319 * 0.35
     assert far_below_limit(299.99, []) is None

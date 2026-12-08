@@ -1764,7 +1764,6 @@
 "…or paste the contents:": "…또는 내용을 붙여 넣으세요:",
 "€{old} → €{new}": "€{old} → €{new}",
 "€{price} at {shop}": "{shop}에서 €{price}",
-"€{price} held back: far below the other shops (another product?)": "€{price} 보류됨: 다른 쇼핑몰보다 훨씬 낮음 (다른 상품?)",
 "€{price} is less than 35% of the RRP (€{rrp}): probably an accessory, a part or another product.": "€{price}은(는) 권장가(€{rrp})의 35% 미만입니다. 액세서리, 부품 또는 다른 제품일 가능성이 큽니다.",
 "€{price} is more than twice the RRP (€{rrp}): a marketplace seller, a bundle or another product?": "€{price}은(는) 권장가(€{rrp})의 두 배가 넘습니다. 마켓플레이스 판매자, 묶음 상품 또는 다른 제품일까요?",
 "−{pct}% vs RRP": "권장가 대비 −{pct}%",

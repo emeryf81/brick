@@ -1764,7 +1764,6 @@
 "…or paste the contents:": "…ou collez le contenu :",
 "€{old} → €{new}": "€{old} → €{new}",
 "€{price} at {shop}": "€{price} chez {shop}",
-"€{price} held back: far below the other shops (another product?)": "{price} € retenu : bien en dessous des autres boutiques (un autre produit ?)",
 "€{price} is less than 35% of the RRP (€{rrp}): probably an accessory, a part or another product.": "€{price} représente moins de 35 % du prix conseillé (€{rrp}) : probablement un accessoire, une pièce ou un autre produit.",
 "€{price} is more than twice the RRP (€{rrp}): a marketplace seller, a bundle or another product?": "€{price} dépasse le double du prix conseillé (€{rrp}) : un vendeur tiers, un lot ou un autre produit ?",
 "−{pct}% vs RRP": "−{pct}% par rapport au prix conseillé",

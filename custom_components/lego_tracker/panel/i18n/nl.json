@@ -1764,7 +1764,6 @@
 "…or paste the contents:": "…of plak de inhoud:",
 "€{old} → €{new}": "€{old} → €{new}",
 "€{price} at {shop}": "€{price} bij {shop}",
-"€{price} held back: far below the other shops (another product?)": "€{price} tegengehouden: ver onder de andere winkels (een ander product?)",
 "€{price} is less than 35% of the RRP (€{rrp}): probably an accessory, a part or another product.": "€{price} is minder dan 35% van de adviesprijs (€{rrp}): waarschijnlijk een accessoire, een onderdeel of een ander product.",
 "€{price} is more than twice the RRP (€{rrp}): a marketplace seller, a bundle or another product?": "€{price} is meer dan het dubbele van de adviesprijs (€{rrp}): een marktplaatsverkoper, een bundel of een ander product?",
 "−{pct}% vs RRP": "−{pct}% t.o.v. adviesprijs",

@@ -1164,11 +1164,20 @@ class LegoTrackerPanel extends HTMLElement {
   }
   timeline() {
     const bySet = Object.fromEntries(this.sets.map((x) => [x.set_number, x]));
-    // newest first, every set once: a set that reached several things (or reached one again) is one line
-    const seen = new Set(), ev = (this.state.data.events || []).filter((e) => !seen.has(e.set_number) && seen.add(e.set_number));
+    // newest first, every set once: a set that reached several things (or reached one again) is one line. Earlier
+    // versions stored one line per thing reached: lines of the same set at the same price add their kinds to the newest
+    const kindsOf = (e) => (Array.isArray(e.kinds) && e.kinds.length ? e.kinds : [e.kind]);
+    const first = new Map();
+    for (const e of this.state.data.events || []) {
+      const top = first.get(e.set_number);
+      if (!top) { first.set(e.set_number, { ...e, kinds: [...kindsOf(e)] }); continue; }
+      const samePrice = top.price == null ? e.price == null : e.price != null && Math.abs(top.price - e.price) < 0.01;
+      if (samePrice) for (const k of kindsOf(e)) if (!top.kinds.includes(k)) top.kinds.push(k);
+    }
+    const ev = [...first.values()];
     const ic = { is_all_time_low: ["🔻", "lowest price ever"], high_discount: ["🏷️", "high discount"], target_hit: ["🎯", "target price reached"] };
     const row = (e) => {
-      const kinds = Array.isArray(e.kinds) && e.kinds.length ? e.kinds : [e.kind];
+      const kinds = e.kinds;
       const i = kinds.map((k) => (ic[k] || ["•"])[0]).join(""), lbl = kinds.map((k) => t((ic[k] || [null, k])[1])).join(" · ");
       const s = bySet[e.set_number] || { set_number: e.set_number, name: e.name };
       const price = e.price != null ? e.price : s.best_price, shop = e.retailer || s.best_retailer;

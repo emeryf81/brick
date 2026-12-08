@@ -34,7 +34,7 @@ from .const import (
     STORAGE_VERSION,
 )
 from .models import (
-    add_activity, add_event, clean_history, far_below_limit, collection_analytics, link_check, collection_rows, collection_series, is_suspicious_price, collection_summary, COLLECTION_COLUMNS, rows_to_csv, validate_backup, wishlist_summary, is_watched, compute_set_status, new_store, normalize_set_number,
+    add_activity, add_event, approved_like, clean_history, far_below_limit, trusted_rrp, collection_analytics, link_check, collection_rows, collection_series, is_suspicious_price, collection_summary, COLLECTION_COLUMNS, rows_to_csv, validate_backup, wishlist_summary, is_watched, compute_set_status, new_store, normalize_set_number,
     offer_price, query_activity, record_price, today_iso, COPY_FIELDS, OPENED, copies, copy_value, sync_copies,
     investment_report, sold_record, sold_summary, SOLD_MAX, set_pieces,
 )
@@ -960,18 +960,17 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             s = self.store["sets"].get(num) or {}
             now = {rid: o["last_price"] for rid, o in offers.items() if o.get("available") and o.get("last_price")}
             for rid, price in now.items():
-                o = offers[rid]
-                if o.get("manual_price") or o.get("approved"):
+                o, others = offers[rid], [p for r, p in now.items() if r != rid]
+                if o.get("manual_price") or approved_like(price, o):
                     continue
-                limit = far_below_limit(s.get("rrp"), [p for r, p in now.items() if r != rid])
+                limit = far_below_limit(trusted_rrp(s.get("rrp"), others), others)
                 if not limit or price >= limit:
                     continue
-                o["suspect"] = {"price": price, "ts": time.time(),
-                                "reason": T("suspicious price €{price} (far below the other shops) ignored", price=f"{price:.2f}")}
-                o["last_price"], o["available"] = None, False
+                reason = T("suspicious price €{price} (far below the other shops) ignored", price=f"{price:.2f}")
+                o["suspect"] = {"price": price, "ts": time.time(), "reason": reason}
+                o["last_price"], o["available"], o["error"] = None, False, reason     # listed under Open errors too
                 o["history"] = [p for p in o.get("history", []) if p[1] >= limit]
-                self.log("warning", "price", T("€{price} held back: far below the other shops (another product?)",
-                                               price=f"{price:.2f}"), set_number=num, retailer=rid, url=o.get("url"), source="server")
+                self.log("warning", "price", reason, set_number=num, retailer=rid, url=o.get("url"), price=price, source="server")
 
     def _fix_lego_rrp(self) -> None:
         """Once (1.0.0): earlier versions took every price of the official shop as the RRP, so a promotion could become it.
@@ -2608,15 +2607,17 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if before.get("best_price") != after.get("best_price"):
                 self.hass.async_create_task(self.notifier.on_set_change(num, dict(before), dict(after)))
             return
-        kinds = []
-        for flag, event in (("target_hit", EVENT_TARGET_HIT), ("is_all_time_low", EVENT_NEW_LOW),
-                            ("high_discount", EVENT_HIGH_DISCOUNT)):
+        flags = (("target_hit", EVENT_TARGET_HIT), ("is_all_time_low", EVENT_NEW_LOW), ("high_discount", EVENT_HIGH_DISCOUNT))
+        fired = False
+        for flag, event in flags:
             key = (num, flag + day)
             if after.get(flag) and not before.get(flag) and key not in self._alerted:
                 self._alerted.add(key)
                 self.hass.bus.async_fire(event, payload)
-                kinds.append(flag)
-        if kinds:
+                fired = True
+        if fired:
+            # the line lists everything this price reaches, also what it already reached before (lowest ever, discount)
+            kinds = [flag for flag, _ in flags if after.get(flag)]
             # one line under Recent deals for this price, whatever it reached (lowest ever, discount, target)
             self.store["sets"][num]["last_deal"] = time.time()      # sort deals by when they came in
             add_event(self.store, kinds[0], {k: payload[k] for k in ("set_number", "name", "price", "retailer", "url")}
@@ -3418,6 +3419,8 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         before = self.compute()["statuses"].get(num, {})
         had_error = bool(offer.get("error"))
         record_price(offer, price)
+        if not url:
+            offer["approved"] = price        # you entered it yourself: never held back as a suspicious price
         offer["last_ok"] = offer["last_checked"]
         if url:
             offer["last_via"] = source                       # 'relay' / 'userscript': shown as ⓤ next to the price
