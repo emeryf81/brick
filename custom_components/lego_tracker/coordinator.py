@@ -88,6 +88,7 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._compare_retry_unsub: Callable[[], None] | None = None
         self._first_checks: list[str] = []                         # sets just added, waiting for their first prices
         self._first_busy = False
+        self._first_resume: set[str] = set()                       # shop prices switched on again: search links first
         self._rediscover: list[tuple[str, str]] = []               # (set, shop) to search again after a blocked link
         self._first_current: str | None = None
         def _paused(rid: str, hours: float) -> None:
@@ -1136,7 +1137,10 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """All enabled comparison sites for one set. Pages are re-used for a few hours, a site that doesn't
         have the set is not asked again within a day, a paused site is skipped (unless forced from the panel)."""
         out: dict[str, dict[str, Any]] = {}
-        for src in (sources or self.compare_sources) if ready() else []:
+        todo = sources or self.compare_sources
+        if not self.shop_prices_on(num):                   # only in your collection: just its market value
+            todo = [x for x in todo if x == MARKET]
+        for src in todo if ready() else []:
             if src == MARKET and not self.market_enabled:      # the market value is switched off
                 continue
             try:
@@ -1402,6 +1406,8 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         Writes one 'check' entry to the logbook with a green/red result per shop, plus separate
         'price' entries for changes. A manual price always wins over the automatic one.
         `wake` (a forced round) also fetches a page of the official shop that rests because the set is out of the range."""
+        if not self.shop_prices_on(num):                   # checked again when it starts: it may have been switched off
+            return {"updated": 0, "errors": 0, "skipped": 1}
         live = retailers if retailers is not None else self._live_retailers(False)
         s = self.store["sets"][num]
         bw_prices: dict[str, dict[str, Any]] = {}
@@ -1578,6 +1584,8 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         return self.start_job("discover", T("Finding missing shop links"), nums, lambda n: self.discover_set(n, live), note)
 
     async def discover_set(self, num: str, retailers: list[str] | None = None) -> dict[str, int]:
+        if not self.shop_prices_on(num):                   # only in your collection: the shops are left alone
+            return {"found": 0}
         live = retailers if retailers is not None else self._live_retailers(False)
         todo = self._missing(num, live)
         urls = list(await asyncio.gather(*(self._discover(r, num) for r in todo)))
@@ -1635,6 +1643,8 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 for src in self.compare_sources:
                     paused = self.fetcher.cooldown_left(src) > 0
                     for num, s in self.store["sets"].items():
+                        if src != MARKET and not self.shop_prices_on(num):
+                            continue
                         e = self._cstore(src).get(num) or {}
                         fresh = e.get("status") == "ok" and time.time() - e["ts"] < 20 * 3600 and not e.get("last_error")
                         missing = e.get("status") in ("missing", "unreadable") and time.time() - e["ts"] < COMPARE_MISSING_HOURS * 3600
@@ -1867,7 +1877,12 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     def relay_result(self, item: dict[str, Any]) -> str:
         """One page fetched by the user's browser: a price (stored like the userscript) or a failure.
-        A comparison-site page comes back as HTML and is read here ('follow' adds the next page to fetch)."""
+        A comparison-site page comes back as HTML and is read here ('follow' adds the next page to fetch).
+        A set whose shop prices were switched off in the meantime takes no shop result (its market value still counts)."""
+        num0 = normalize_set_number(str(item["set_number"])) if item.get("set_number") else None
+        if num0 and num0 in self.store["sets"] and not self.shop_prices_on(num0) \
+                and not (item.get("kind") == "page" and item.get("source") == MARKET):
+            raise ValueError(f"{num0}: shop prices are switched off for this set")
         if item.get("kind") == "page":
             return self._relay_page(item)
         if item.get("kind") == "search":
@@ -2688,22 +2703,28 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.store["offers"].setdefault(num, {})
         if owned is not None:
             self.store["collection"][num] = owned
+        resume = False
         if shop_prices is False:
             s["shop_prices"] = False
-        elif shop_prices:
-            s.pop("shop_prices", None)
-        if discover:
+        elif shop_prices:                                     # left out: an existing set keeps its choice
+            resume = s.pop("shop_prices", None) is not None
+        if resume:
+            self.queue_first_check(num, resume=True)
+        elif discover:
             if self.shop_prices_on(num):
                 await self.discover_set(num)
             self.queue_first_check(num)
         self.push_update()
         return num
 
-    def queue_first_check(self, num: str) -> None:
+    def queue_first_check(self, num: str, resume: bool = False) -> None:
         """A set that was never checked gets its prices and market value right after it is added, instead of
-        waiting for the next round. Sets are checked one after the other, so a bulk add stays polite."""
+        waiting for the next round. Sets are checked one after the other, so a bulk add stays polite.
+        resume: shop prices switched on again; its missing links are searched first, also when it was checked before."""
         offers = self.store["offers"].get(num, {})
-        if num in self._first_checks or any(o.get("last_checked") for o in offers.values()):
+        if resume:
+            self._first_resume.add(num)
+        if num in self._first_checks or (not resume and any(o.get("last_checked") for o in offers.values())):
             return
         self._first_checks.append(num)
         if not self._first_busy:
@@ -2720,6 +2741,9 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self._first_current = num
                 try:
                     shops = self.shop_prices_on(num)                       # off: only its market value
+                    if shops and num in self._first_resume:               # switched on again: find links first
+                        await self.discover_set(num)
+                    self._first_resume.discard(num)
                     if shops:
                         await self.refresh_set(num, source="added")
                     if (not shops or not self.compare_enabled) and self.market_enabled:   # refresh_set did it otherwise
@@ -3181,7 +3205,7 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 if value is False:
                     clean_set["shop_prices"] = False
                 elif s.pop("shop_prices", None) is not None:
-                    self.queue_first_check(num)              # on again: look the set up in the shops
+                    self.queue_first_check(num, resume=True)  # on again: find its links, then its prices
                 continue
             if value in ("", None) or (value == 0 and key in self.CLEARABLE):
                 if key in self.CLEARABLE:

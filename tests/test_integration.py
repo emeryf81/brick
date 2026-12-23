@@ -12,6 +12,9 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.lego_tracker.const import DEAL_FILTER_DEFAULT, DOMAIN, LEGO_RETIRED_REST, MAX_HISTORY
 from custom_components.lego_tracker.parsers import Parsed
 from custom_components.lego_tracker.client import Fetcher
+from custom_components.lego_tracker.coordinator import LegoCoordinator
+
+REAL_QUEUE_FIRST_CHECK = LegoCoordinator.queue_first_check      # the fixture below replaces it for most tests
 
 REAL_GET = Fetcher._get          # before the no_network fixture replaces it
 
@@ -3555,17 +3558,35 @@ async def test_hand_entered_prices_without_a_trace_come_back_when_approved(hass:
 
 
 async def test_a_set_only_in_your_collection_leaves_the_shops_alone(hass: HomeAssistant, entry, no_network):
-    """shop_prices off: the set is kept in your collection but never searched or checked in the shops; turned
-    on again, it is looked up like any new set."""
+    """shop_prices off: the set is kept in your collection but never searched or checked in the shops, also when
+    a job or the browser already picked it; turned on again, its links are searched and its prices fetched."""
     c = await _setup(hass, entry)
     await hass.services.async_call(DOMAIN, "add_set", {"set_number": "10326", "owned": True, "shop_prices": False}, blocking=True)
     assert c.store["sets"]["10326"]["shop_prices"] is False and not c.shop_prices_on("10326")
     assert "10326" in c.store["collection"] and c.store["offers"]["10326"] == {}
     assert "10326" not in c._spread_candidates()
     assert "10326|" not in c.open_error_keys()                  # no links is expected here, not an error
-    queued = []
-    c.queue_first_check = lambda n: queued.append(n)             # noqa: E731 - turning it on looks the set up
-    c.update_set("10326", {"shop_prices": True})
-    assert "shop_prices" not in c.store["sets"]["10326"] and c.shop_prices_on("10326") and queued == ["10326"]
+    # an automation that adds the set again without the field keeps the choice
+    await hass.services.async_call(DOMAIN, "add_set", {"set_number": "10326", "owned": True}, blocking=True)
+    assert c.store["sets"]["10326"]["shop_prices"] is False
+    # work picked before the switch: checked again when it starts
+    c.store["offers"]["10326"]["bol"] = {"url": "https://www.bol.com/nl/nl/p/x/1/", "history": [], "last_checked": 1}
+    assert await c.refresh_set("10326") == {"updated": 0, "errors": 0, "skipped": 1}
+    assert await c.discover_set("10326") == {"found": 0}
+    with patch.object(c, "_compare_one", AsyncMock(return_value=None)) as one:
+        await c.compare_refresh("10326")
+    assert {call.args[0] for call in one.call_args_list} <= {"market"}      # only its market value
+    with pytest.raises(ValueError):                              # a browser result that comes in afterwards
+        c.relay_result({"set_number": "10326", "retailer": "bol", "url": "https://www.bol.com/nl/nl/p/x/1/", "price": 99})
+    assert not [i for i in c.relay_items()["items"] if i["set_number"] == "10326"]
+    # on again, also for a set that was checked before: its links are searched first, then its prices
+    await hass.async_block_till_done(wait_background_tasks=True)       # the first check of the add is done
+    assert not c._first_busy
+    with patch.object(c, "_run_first_checks", AsyncMock()), \
+            patch.object(LegoCoordinator, "queue_first_check", REAL_QUEUE_FIRST_CHECK):
+        c.update_set("10326", {"shop_prices": True})
+        await hass.async_block_till_done()
+    assert "shop_prices" not in c.store["sets"]["10326"] and c.shop_prices_on("10326")
+    assert "10326" in c._first_checks and "10326" in c._first_resume
     c.update_set("10326", {"shop_prices": False})
     assert c.store["sets"]["10326"]["shop_prices"] is False

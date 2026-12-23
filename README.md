@@ -286,7 +286,7 @@ Discount vs. RRP (max 45) + closeness to the lowest price ever (max 25) + discou
 ## Sensors, events and services
 - **Sensors**: tracked sets, sets at all-time low, sets with high discount, sets at target price, best deal score (top 5 in the attributes), sets retiring soon, wishlist cost, offers with errors, collection value / cost / growth, plus a price sensor per set.
 - **Events**: `lego_tracker_new_all_time_low`, `lego_tracker_high_discount`, `lego_tracker_target_price_reached`, `lego_tracker_daily_digest`, `lego_tracker_job_finished`, `lego_tracker_notification`. Deal events carry the direct product link at the cheapest shop; sets left out under *Deals → Settings* give no deal events.
-- **Services**: `add_set` (with `shop_prices: false` the set is kept in your collection without checking the shops), `add_sets`, `remove_set`, `set_offer`, `fix_offer`, `report_price`, `discover_offers`, `refresh`, `enrich_sets`, `import_collection`, `verify_links`, `confirm_offer`, `remove_offer`, `cancel_job`, `export_collection`, `export_data`, `import_data`, `send_digest`.
+- **Services**: `add_set` (with `shop_prices: false` the set is kept in your collection without checking the shops; left out, a new set follows the shop prices and an existing set keeps its choice), `add_sets`, `remove_set`, `set_offer`, `fix_offer`, `report_price`, `discover_offers`, `refresh`, `enrich_sets`, `import_collection`, `verify_links`, `confirm_offer`, `remove_offer`, `cancel_job`, `export_collection`, `export_data`, `import_data`, `send_digest`.
 
 ## Shops that block servers: three ways that work
 Some shops block almost every server (HTTP 403), so reading them from Home Assistant rarely works. There are better routes:

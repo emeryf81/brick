@@ -907,7 +907,8 @@ class LegoTrackerPanel extends HTMLElement {
     const secs = this.sections();
     if (!secs[s.section]) s.section = Object.keys(secs)[0];
     const sec = secs[s.section];
-    if (!sec.subs.some(([k]) => k === s.sub[s.section])) s.sub[s.section] = sec.subs[0][0];
+    const extra = !this.simple && s.section === "manage" && s.sub.manage === "secret";     // not in the navigation, still a page
+    if (!extra && !sec.subs.some(([k]) => k === s.sub[s.section])) s.sub[s.section] = sec.subs[0][0];
     const sub = s.sub[s.section], simple = this.simple;
     const d = s.data;
     const status = d ? this.healthDot() : "";
@@ -1133,12 +1134,14 @@ class LegoTrackerPanel extends HTMLElement {
   goAdd(mode, set = null) {
     this.openAdd(mode, set ? { set_number: set.set_number, name: set.name, image: set.image, theme: set.theme } : null);
   }
+  /** The "follow shop prices" switch for a set in the add window: an existing set shows its own choice, a new set starts off. */
+  shopsOf(num) { const x = this.sets.find((y) => y.set_number === num); return x ? x.shop_prices !== false : false; }
   /** One window to add a set: choose "I have it" or "I want it", search the set database, fill in a few details, save. */
   openAdd(mode = "own", pick = null) {
     this.closeDialog(true);
     const gen = (this._dlgGen = (this._dlgGen || 0) + 1);
     const dlg = this.shadowRoot.getElementById("dlg");
-    const A = { mode: mode === "watch" ? "watch" : "own", pick, shops: false };
+    const A = { mode: mode === "watch" ? "watch" : "own", pick, shops: pick ? this.shopsOf(pick.set_number) : false };
     const today = new Date().toISOString().slice(0, 10);
     const draw = () => {
       if (gen !== this._dlgGen) return;
@@ -1179,18 +1182,19 @@ class LegoTrackerPanel extends HTMLElement {
           this._adItems = items;
           out.innerHTML = !items.length ? `<p class="muted" style="font-size:13px">${r.count ? t("Nothing found.") : t("The LEGO set database is not downloaded yet (within 10 minutes after Home Assistant starts).")} ${t("Type the set number (3–7 digits) to add it anyway.")}</p>`
             : `<ul style="list-style:none;padding:0;margin:0">${items.map((x, i) => `<li class="tlr click" data-adi="${i}" tabindex="0" style="cursor:pointer;padding:6px 0"><div class="tthumb">${x.manual ? `<div class="ph">＋</div>` : this.img(x)}</div><div class="tbody"><b>${esc(x.set_number)} ${esc(x.manual ? t("Add set number {number}", { number: x.set_number }) : x.name)}</b><div class="t">${x.manual ? t("Not in the set database; name, picture and data are looked up after adding.") : [x.theme, x.subtheme, x.year, x.pieces ? t("{n} pieces", { n: x.pieces }) : ""].filter(Boolean).map(esc).join(" · ")}${x.owned ? " · 📦 " + t("owned") : x.tracked ? " · " + t("Already tracked") : ""}</div></div></li>`).join("")}</ul>`;
-          out.querySelectorAll("[data-adi]").forEach((li) => { const go = () => { const x = this._adItems[+li.dataset.adi]; if (x) { A.pick = x; draw(); } }; li.onclick = go; li.onkeydown = (e) => { if (e.key === "Enter") go(); }; });
+          out.querySelectorAll("[data-adi]").forEach((li) => { const go = () => { const x = this._adItems[+li.dataset.adi]; if (x) { A.pick = x; A.shops = this.shopsOf(x.set_number); draw(); } }; li.onclick = go; li.onkeydown = (e) => { if (e.key === "Enter") go(); }; });
         };
         qi.addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(show, 250); });
         qi.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); clearTimeout(tm); const first = this._adItems && q("ad_res").querySelector("[data-adi]"); if (first && this._adItems.length === 1) first.click(); else show(); } });
       }
       const sv = q("ad_save"); if (sv) sv.onclick = () => {
         const v = (id) => (q(id) || {}).value?.trim?.() || "", x = A.pick, n = x.set_number;
+        const known = this.sets.find((y) => y.set_number === n);
         const d = { set_number: n, owned: A.mode === "own" };
         if (!x.manual) for (const k of ["name", "theme", "subtheme"]) if (x[k]) d[k] = x[k];
         if (!x.manual && x.pieces) d.pieces = +x.pieces;
         if (A.mode === "own") {
-          d.shop_prices = !!A.shops;
+          if (!known || A.shops !== (known.shop_prices !== false)) d.shop_prices = !!A.shops;   // an existing set keeps its choice
           if (v("ad_qty")) d.quantity = Math.max(1, +v("ad_qty") || 1);
           if (v("ad_paid")) { const m = +money(v("ad_paid")); if (!(m >= 0)) return this.toast(t("{field}: invalid number", { field: t("Paid (€ each)") }), "err"); if (m > 2000 && !confirm(t("A price paid above € 2000: that is very high for a LEGO set. Did the decimal comma get lost? Save anyway?"))) return; d.paid = m; }
           if (v("ad_date")) d.purchase_date = v("ad_date");
@@ -1199,7 +1203,10 @@ class LegoTrackerPanel extends HTMLElement {
           if (v("ad_target")) { const m = +money(v("ad_target")); if (!(m >= 0)) return this.toast(t("{field}: invalid number", { field: t("Target price") }), "err"); d.target_price = m; }
         }
         this.busy(sv, t("Adding…"), async () => {
-          await this.svc("add_set", d);
+          if (A.mode === "watch" && known) {           // already tracked: put it on the wishlist and follow its shops
+            const f = { watch: true, shop_prices: true }; if (d.target_price != null) f.target_price = d.target_price;
+            await this._hass.callWS({ type: "lego_tracker/update_set", set_number: n, fields: f });
+          } else await this.svc("add_set", d);
           const extra = {}; if (A.mode === "own") { if (v("ad_cond")) extra.condition = v("ad_cond"); if (v("ad_loc")) extra.location = v("ad_loc"); }
           if (Object.keys(extra).length) await this._hass.callWS({ type: "lego_tracker/update_set", set_number: n, fields: extra });
           const mine = A.mode === "own";
@@ -1355,7 +1362,7 @@ class LegoTrackerPanel extends HTMLElement {
     const find = (n) => (this.state.newsets.items || []).find((x) => x.set_number === n);
     root.querySelectorAll("[data-nswatch]").forEach((b) => b.onclick = (e) => { e.stopPropagation(); this.busy(b, "", async () => {
       const n = b.dataset.nswatch;
-      if (this.sets.find((x) => x.set_number === n)) await this._hass.callWS({ type: "lego_tracker/update_set", set_number: n, fields: { watch: true } });
+      if (this.sets.find((x) => x.set_number === n)) await this._hass.callWS({ type: "lego_tracker/update_set", set_number: n, fields: { watch: true, shop_prices: true } });
       else await this.svc("add_set", { set_number: n });
       this.state.newsets = null; await this.load(); this.toast(t("{set} is on your watchlist", { set: n }), "ok");
     }); });
@@ -1450,7 +1457,7 @@ class LegoTrackerPanel extends HTMLElement {
     const find = (n) => ((C.r && C.r.items) || []).find((x) => x.set_number === n);
     root.querySelectorAll("[data-cwatch2]").forEach((b) => b.onclick = (e) => { e.stopPropagation(); this.busy(b, "", async () => {
       const n = b.dataset.cwatch2;
-      if (this.sets.find((x) => x.set_number === n)) await this._hass.callWS({ type: "lego_tracker/update_set", set_number: n, fields: { watch: true } });
+      if (this.sets.find((x) => x.set_number === n)) await this._hass.callWS({ type: "lego_tracker/update_set", set_number: n, fields: { watch: true, shop_prices: true } });
       else await this.svc("add_set", { set_number: n });
       C.at = 0; await this.load(); this.toast(t("{set} is on your watchlist", { set: n }), "ok");
     }); });
@@ -1721,7 +1728,7 @@ class LegoTrackerPanel extends HTMLElement {
     const out = [], E = this.state.errs;
     for (const s of this.sets) {
       const offers = Object.entries(s.offers || {});
-      if (!offers.length) out.push({ s, rid: null, o: null, type: "nolinks", label: t("No shop link at all"), msg: t("No shop is linked to this set yet.") });
+      if (!offers.length && s.shop_prices !== false) out.push({ s, rid: null, o: null, type: "nolinks", label: t("No shop link at all"), msg: t("No shop is linked to this set yet.") });
       for (const [rid, o] of offers) {
         if (!(o.error || o.link_status === "suspect")) continue;
         if (o.ignored && !E.showIgnored) continue;
@@ -2468,7 +2475,7 @@ class LegoTrackerPanel extends HTMLElement {
     on("[data-cown]", "click", (e) => { e.stopPropagation(); this.goAdd("own", this.sets.find((x) => x.set_number === e.currentTarget.dataset.cown)); });
     on("[data-cwatch]", "click", (e) => { e.stopPropagation(); const b = e.currentTarget; this.busy(b, "", async () => {
       const on = b.dataset.on === "1";
-      await this._hass.callWS({ type: "lego_tracker/update_set", set_number: b.dataset.cwatch, fields: { watch: on } });
+      await this._hass.callWS({ type: "lego_tracker/update_set", set_number: b.dataset.cwatch, fields: on ? { watch: true, shop_prices: true } : { watch: false } });
       await this.load(); this.toast(t(on ? "{set} is on your watchlist" : "{set} is off your watchlist", { set: b.dataset.cwatch }), "ok");
     }); });
     on("#a_clearpre", "click", () => { s.addPrefill = null; this.renderContent(); });
