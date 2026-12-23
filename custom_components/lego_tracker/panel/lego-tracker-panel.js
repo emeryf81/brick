@@ -1202,15 +1202,18 @@ class LegoTrackerPanel extends HTMLElement {
           d.shop_prices = true;
           if (v("ad_target")) { const m = +money(v("ad_target")); if (!(m >= 0)) return this.toast(t("{field}: invalid number", { field: t("Target price") }), "err"); d.target_price = m; }
         }
+        // everything is read now: the window may change while the set is being saved
+        const mode = A.mode, extra = {};
+        if (mode === "own") { if (v("ad_cond")) extra.condition = v("ad_cond"); if (v("ad_loc")) extra.location = v("ad_loc"); }
+        const label = `${n} ${x.manual ? "" : x.name || ""}`.trim();
         this.busy(sv, t("Adding…"), async () => {
-          if (A.mode === "watch" && known) {           // already tracked: put it on the wishlist and follow its shops
+          if (mode === "watch" && known) {           // already tracked: put it on the wishlist and follow its shops
             const f = { watch: true, shop_prices: true }; if (d.target_price != null) f.target_price = d.target_price;
             await this._hass.callWS({ type: "lego_tracker/update_set", set_number: n, fields: f });
           } else await this.svc("add_set", d);
-          const extra = {}; if (A.mode === "own") { if (v("ad_cond")) extra.condition = v("ad_cond"); if (v("ad_loc")) extra.location = v("ad_loc"); }
           if (Object.keys(extra).length) await this._hass.callWS({ type: "lego_tracker/update_set", set_number: n, fields: extra });
-          const mine = A.mode === "own";
-          this.toast(t(mine ? "{set} is in your collection" : "{set} is on your wishlist", { set: `${n} ${x.manual ? "" : x.name || ""}`.trim() }), "ok");
+          const mine = mode === "own";
+          this.toast(t(mine ? "{set} is in your collection" : "{set} is on your wishlist", { set: label }), "ok");
           await this.load();
           if (gen === this._dlgGen) { A.pick = null; draw(); }
         });
