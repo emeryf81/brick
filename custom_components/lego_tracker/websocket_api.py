@@ -75,7 +75,7 @@ def _card(coord, num: str, with_history: bool = False) -> dict[str, Any]:
     series = combined_history(offers)
     card = {
         **s, **st,
-        "watched": coord.is_watched(num),
+        "watched": coord.is_watched(num), "shop_prices": coord.shop_prices_on(num),
         "owned": coll is not None,
         "collection": coll and {**coll, "copies": [
             {**c, "value": round(copy_value(c, coll, st, s, coord.store.get("value_source") == "import_first")[0], 2)}

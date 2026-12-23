@@ -198,7 +198,7 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         out: dict[str, str] = {}
         for num in self.store["sets"]:
             offers = self.store["offers"].get(num) or {}
-            if not offers:
+            if not offers and self.shop_prices_on(num):     # no links is expected when the shops are not followed
                 out[f"{num}|"] = "nolinks"
             for rid, o in offers.items():
                 if o.get("ignored") or not (o.get("error") or o.get("link_status") == "suspect"):
@@ -425,6 +425,10 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """On the watchlist: every set you don't own, plus owned sets you also watch (e.g. for a second copy)."""
         return is_watched(self.store, num)
 
+    def shop_prices_on(self, num: str) -> bool:
+        """The shops are searched and checked for this set (off: a set only kept in your collection)."""
+        return (self.store["sets"].get(num) or {}).get("shop_prices") is not False
+
     def watched_sets(self) -> list[str]:
         return [n for n in self.store["sets"] if self.is_watched(n)]
 
@@ -445,9 +449,9 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     # ------------------------------------------------------------ spread checks
     def _spread_candidates(self) -> list[str]:
         if self.compare_enabled:          # comparison sites can also find prices for sets without links
-            return list(self.store["sets"])
+            return [n for n in self.store["sets"] if self.shop_prices_on(n)]
         live = set(self._live_retailers(False))
-        return [n for n, offers in self.store["offers"].items() if n in self.store["sets"]
+        return [n for n, offers in self.store["offers"].items() if n in self.store["sets"] and self.shop_prices_on(n)
                 and any(r in live and o.get("url") for r, o in offers.items())]
 
     def _watch_hours(self) -> float | None:
@@ -1326,7 +1330,7 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def start_compare(self, nums: list[str] | None = None) -> dict[str, Any]:
         """Job: every comparison site for every set. When all sites are paused (e.g. 5 network errors in a row)
         the job stops and continues with the remaining sets an hour later."""
-        items = [n for n in (nums or list(self.store["sets"])) if n in self.store["sets"]]
+        items = [n for n in (nums or list(self.store["sets"])) if n in self.store["sets"] and self.shop_prices_on(n)]
 
         async def work(num: str) -> dict[str, int]:
             live = [src for src in self.compare_sources if self.fetcher.cooldown_left(src) <= 0]
@@ -1383,9 +1387,9 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Start a background job that fetches the shop prices of every set with a live link (or all sets when
         comparison sites are on); `force` also includes paused shops and resting pages of the official shop."""
         live = self._live_retailers(force)
-        nums = list(self.store["sets"]) if self.compare_enabled else [
+        nums = [n for n in self.store["sets"] if self.shop_prices_on(n)] if self.compare_enabled else [
             n for n, offers in self.store["offers"].items()
-            if n in self.store["sets"] and any(r in live and o.get("url") for r, o in offers.items())]
+            if n in self.store["sets"] and self.shop_prices_on(n) and any(r in live and o.get("url") for r, o in offers.items())]
         paused = [RETAILERS[r][0] for r in self.retailers if r not in live]
         note = T("paused and skipped: {shops}", shops=", ".join(paused)) if paused else None
         return self.start_job("refresh", T("Refreshing shop prices"), nums,
@@ -1566,7 +1570,7 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     def start_discover(self, force: bool = False) -> dict[str, Any]:
         live = self._live_retailers(force)
-        nums = [n for n in self.store["sets"] if self._missing(n, live)]
+        nums = [n for n in self.store["sets"] if self.shop_prices_on(n) and self._missing(n, live)]
         paused = [RETAILERS[r][0] for r in self.retailers if r not in live]
         note = T("spread out: each shop is searched at most once every 2 minutes")
         if paused:
@@ -1615,7 +1619,7 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if self.relay_enabled and ready():          # no shop settings or terms: the browser fetches nothing either
             day = time.time() - 20 * 3600
             for num, offers in self.store["offers"].items():
-                if num not in self.store["sets"]:
+                if num not in self.store["sets"] or not self.shop_prices_on(num):
                     continue
                 for rid, o in offers.items():
                     if (rid not in self.retailers or rid == "lego_com" or not o.get("url") or o.get("manual_price")
@@ -1777,6 +1781,8 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return {"enabled": False, "items": [], "total": 0, "counts": {}}
         live_shops = [r for r in self.retailers if r in RETAILERS]
         for num, s in self.store["sets"].items():
+            if not self.shop_prices_on(num):
+                continue
             offers = self.store["offers"].get(num, {})
             priced = any(o.get("available") and o.get("last_price") or o.get("manual_price") for o in offers.values())
             for rid in live_shops:
@@ -2641,9 +2647,11 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     # ------------------------------------------------------------------ edits
     async def add_set(self, set_number: str, *, name: str | None = None, theme: str | None = None,
                       subtheme: str | None = None, rrp: float | None = None, pieces: int | None = None, target_price: float | None = None,
-                      owned: dict | None = None, discover: bool = True, watch: bool | None = None) -> str:
+                      owned: dict | None = None, discover: bool = True, watch: bool | None = None,
+                      shop_prices: bool | None = None) -> str:
         """Add or update a set, enrich its metadata, and return its normalized number.
-        watch=False: tracked without being on the watchlist (Edit all, a set you neither own nor watch)."""
+        watch=False: tracked without being on the watchlist (Edit all, a set you neither own nor watch).
+        shop_prices=False: only in your collection, the shops are not searched or checked for it."""
         num = normalize_set_number(set_number)
         if owned is None and watch is not False and not (num in self.store["sets"] and self.is_watched(num)) \
                 and (limit := self.watch_limit) is not None and len(self.watched_sets()) >= limit:
@@ -2680,8 +2688,13 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.store["offers"].setdefault(num, {})
         if owned is not None:
             self.store["collection"][num] = owned
+        if shop_prices is False:
+            s["shop_prices"] = False
+        elif shop_prices:
+            s.pop("shop_prices", None)
         if discover:
-            await self.discover_set(num)
+            if self.shop_prices_on(num):
+                await self.discover_set(num)
             self.queue_first_check(num)
         self.push_update()
         return num
@@ -2706,8 +2719,10 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     continue                                       # removed again in the meantime
                 self._first_current = num
                 try:
-                    await self.refresh_set(num, source="added")
-                    if not self.compare_enabled and self.market_enabled:   # refresh_set already did it otherwise
+                    shops = self.shop_prices_on(num)                       # off: only its market value
+                    if shops:
+                        await self.refresh_set(num, source="added")
+                    if (not shops or not self.compare_enabled) and self.market_enabled:   # refresh_set did it otherwise
                         await self.compare_refresh(num, sources=[MARKET])
                 except Exception:  # noqa: BLE001 - the regular rounds try again
                     _LOGGER.exception("first check failed for %s", num)
@@ -3057,7 +3072,7 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     SET_FIELDS = {"name": str, "theme": str, "subtheme": str, "rrp": float, "pieces": int, "year": int,
                   "image": str, "target_price": float, "notes": str, "priority": int, "retiring": bool,
-                  "exit_date": str, "watch": bool}
+                  "exit_date": str, "watch": bool, "shop_prices": bool}
     COLL_FIELDS = {"qty": int, "paid": float, "current_value": float, "added": str, "condition": str,
                    "location": str}
     CLEARABLE = {"target_price", "notes", "priority", "retiring", "exit_date", "subtheme", "watch",
@@ -3161,6 +3176,12 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 continue
             if key == "watch" and value is False:
                 clean_set["watch"] = False                   # off the watchlist (also a set you don't own)
+                continue
+            if key == "shop_prices":                         # off: kept in your collection, the shops are left alone
+                if value is False:
+                    clean_set["shop_prices"] = False
+                elif s.pop("shop_prices", None) is not None:
+                    self.queue_first_check(num)              # on again: look the set up in the shops
                 continue
             if value in ("", None) or (value == 0 and key in self.CLEARABLE):
                 if key in self.CLEARABLE:

@@ -43,7 +43,7 @@ SERVICE_SCHEMAS = {
         vol.Optional("pieces"): vol.Coerce(int), vol.Optional("target_price"): vol.Coerce(float),
         vol.Optional("owned", default=False): cv.boolean,
         vol.Optional("quantity", default=1): vol.Coerce(int), vol.Optional("paid"): vol.Coerce(float),
-        vol.Optional("purchase_date"): cv.string,
+        vol.Optional("purchase_date"): cv.string, vol.Optional("shop_prices", default=True): cv.boolean,
     }),
     "add_sets": vol.Schema({
         vol.Required("set_numbers"): cv.string, vol.Optional("theme"): cv.string,
@@ -230,7 +230,7 @@ def _register_services(hass: HomeAssistant) -> None:
         try:
             await c.add_set(d["set_number"], name=d.get("name"), theme=d.get("theme"), subtheme=d.get("subtheme"),
                             rrp=d.get("rrp"), pieces=d.get("pieces"),
-                            target_price=d.get("target_price"), owned=owned)
+                            target_price=d.get("target_price"), owned=owned, shop_prices=d["shop_prices"])
         except ValueError as err:            # e.g. the watchlist is full
             raise ServiceValidationError(str(err)) from err
 

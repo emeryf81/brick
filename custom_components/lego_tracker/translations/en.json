@@ -186,6 +186,10 @@
         },
         "purchase_date": {
           "name": "Purchase date"
+        },
+        "shop_prices": {
+          "name": "Follow shop prices",
+          "description": "Off: the set is only kept in your collection; the shops are not searched or checked for it."
         }
       }
     },

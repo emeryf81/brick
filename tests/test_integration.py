@@ -3552,3 +3552,20 @@ async def test_hand_entered_prices_without_a_trace_come_back_when_approved(hass:
     de = c.store["offers"]["10326"]["amazon_de"]
     assert de["last_price"] == 20.0 and "held_history" not in de
     assert [p[1] for p in de["history"][:2]] == [20.0, 20.5]
+
+
+async def test_a_set_only_in_your_collection_leaves_the_shops_alone(hass: HomeAssistant, entry, no_network):
+    """shop_prices off: the set is kept in your collection but never searched or checked in the shops; turned
+    on again, it is looked up like any new set."""
+    c = await _setup(hass, entry)
+    await hass.services.async_call(DOMAIN, "add_set", {"set_number": "10326", "owned": True, "shop_prices": False}, blocking=True)
+    assert c.store["sets"]["10326"]["shop_prices"] is False and not c.shop_prices_on("10326")
+    assert "10326" in c.store["collection"] and c.store["offers"]["10326"] == {}
+    assert "10326" not in c._spread_candidates()
+    assert "10326|" not in c.open_error_keys()                  # no links is expected here, not an error
+    queued = []
+    c.queue_first_check = lambda n: queued.append(n)             # noqa: E731 - turning it on looks the set up
+    c.update_set("10326", {"shop_prices": True})
+    assert "shop_prices" not in c.store["sets"]["10326"] and c.shop_prices_on("10326") and queued == ["10326"]
+    c.update_set("10326", {"shop_prices": False})
+    assert c.store["sets"]["10326"]["shop_prices"] is False
