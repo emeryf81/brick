@@ -161,9 +161,10 @@
   let running = false;
   /** Asked before every page this browser fetches: shop settings still imported, terms still accepted and the
    *  relay still on? (Withdrawing them in Home Assistant stops a queue this browser already has.) */
-  async function allowed() {
+  async function allowed(it) {
     try {
-      const r = await req({ method: "GET", url: HA() + "/api/lego_tracker/relay?mode=check", headers: { Authorization: "Bearer " + TOKEN() } });
+      const q = it && it.set_number ? "&set=" + encodeURIComponent(it.set_number) + (it.source ? "&source=" + encodeURIComponent(it.source) : "") : "";
+      const r = await req({ method: "GET", url: HA() + "/api/lego_tracker/relay?mode=check" + q, headers: { Authorization: "Bearer " + TOKEN() } });
       return r.status === 200 && JSON.parse(r.responseText || "{}").ready === true;
     } catch (e) { return false; }
   }
@@ -187,7 +188,7 @@
       for (let i = 0; i < items.length; i++) {
         const it = items[i], who = it.retailer || it.source;
         if ((blocked[who] || 0) >= 2) { fail++; continue; }   // this site blocks this browser too: stop asking it
-        if (!(await allowed())) break;                     // withdrawn in Home Assistant: stop right away
+        if (!(await allowed(it))) break;                     // withdrawn in Home Assistant: stop right away
         const r = await req({ method: "GET", url: it.url, headers: { "Accept-Language": "nl-BE,nl;q=0.9,en;q=0.8", Accept: "text/html" } });
         const html = r.responseText || "";
         let result = { set_number: it.set_number, retailer: it.retailer, url: it.url };

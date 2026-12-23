@@ -15,7 +15,7 @@ from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 
 from .const import API_LEVEL, CONF_DEV_FULL_REFRESH, DOMAIN, PANEL_URL, RETAILERS
-from .shops import home_of
+from .shops import MARKET, home_of
 from .csv_import import analyze_csv
 from .themes import THEMES as LEGO_THEMES
 from .i18n import LocalizedError, T, tr
@@ -75,7 +75,7 @@ def _card(coord, num: str, with_history: bool = False) -> dict[str, Any]:
     series = combined_history(offers)
     card = {
         **s, **st,
-        "watched": coord.is_watched(num),
+        "watched": coord.is_watched(num), "shop_prices": coord.shop_prices_on(num),
         "owned": coll is not None,
         "collection": coll and {**coll, "copies": [
             {**c, "value": round(copy_value(c, coll, st, s, coord.store.get("value_source") == "import_first")[0], 2)}
@@ -950,7 +950,10 @@ class RelayView(HomeAssistantView):
             limit = 40
         if request.query.get("mode") == "check":               # asked before every page: still allowed to fetch?
             from .shops import ready
-            return self.json({"ready": ready() and coord.relay_enabled})
+            num = request.query.get("set")                      # this set's shop prices may have been switched off
+            ok = ready() and coord.relay_enabled and (not num or request.query.get("source") == MARKET
+                                                       or coord.shop_prices_on(normalize_set_number(num)))
+            return self.json({"ready": ok})
         if request.query.get("mode") == "continuous":          # the userscript's continuous check
             return self.json(coord.continuous_items(min(limit, 50)))
         return self.json(coord.relay_items(limit))

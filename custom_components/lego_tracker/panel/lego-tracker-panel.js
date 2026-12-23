@@ -341,6 +341,9 @@ h2.sec{font-size:16px;margin:18px 0 10px;display:flex;align-items:center;gap:8px
 .cbtn{width:28px;height:28px;border-radius:50%;border:0;background:var(--lt-accent);color:var(--lt-on-accent);font-weight:700;font-size:15px;line-height:1;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.35);display:grid;place-items:center;padding:0}
 .cbtn:hover{transform:scale(1.1)}.vbadge{color:var(--lt-accent);font-weight:700;cursor:help}.shop.click{cursor:pointer;transition:box-shadow .15s}.shop.click:hover{box-shadow:0 0 0 2px var(--lt-accent)}.tlx li.tlr{display:flex;gap:10px;align-items:flex-start}.tlx .tthumb{position:relative;flex:0 0 72px;width:72px;height:72px;border-radius:10px;overflow:hidden;background:var(--lt-soft)}.tlx .tthumb img{width:100%;height:100%;object-fit:contain}.tlx .tthumb .ph{display:grid;place-items:center;width:100%;height:100%;font-size:28px}.tlx .tthumb .cbtns{right:2px;bottom:2px;gap:2px}.tlx .tthumb .cbtn{width:22px;height:22px;font-size:11px}.tlx .tthumb .cbtn.off{min-width:22px;padding:0 4px;font-size:10px}.tlx .tbody{min-width:0;flex:1}.tlx a{color:var(--lt-accent)}.cbtn.off{width:auto;min-width:28px;padding:0 7px;border-radius:14px;background:var(--lt-card,#fff);color:var(--lt-accent);font-size:13px}.prefill{display:flex;gap:12px;align-items:center;padding:10px;margin:0 0 12px;border-radius:12px;background:var(--lt-soft)}
 .prefill .img{width:72px;height:72px;display:grid;place-items:center}.prefill .img img{max-width:72px;max-height:72px;object-fit:contain}.prefill>div:nth-child(2){flex:1}
+.actbar{display:flex;gap:8px;flex-wrap:wrap}.shops .shop{padding:10px 12px}.shops .shop h4{margin:0 0 2px}.shops .meter{margin:6px 0}.kvs{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;font-size:12px}.kvs .kv{gap:6px}.kvs b{white-space:nowrap}.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:0 16px;align-items:start}
+.why{margin:0 0 4px}.why>summary{cursor:pointer;font-size:12px;color:var(--lt-muted);list-style:none;display:inline-block}.why>summary::-webkit-details-marker{display:none}.why[open]>summary{margin-bottom:4px}.whyb{font-size:13px;line-height:1.45;padding:8px 10px;border-radius:10px;background:var(--lt-soft)}
+details.fold>summary{cursor:pointer;list-style:none}details.fold>summary::-webkit-details-marker{display:none}details.fold>summary h3{margin:0;display:flex;align-items:center;gap:6px}details.fold>summary h3::before{content:"▸";color:var(--lt-muted);font-size:13px}details.fold[open]>summary h3::before{content:"▾"}details.fold[open]>summary{margin-bottom:10px}
 .radio label.dis{opacity:.5;cursor:not-allowed}.radio label.dis input{cursor:not-allowed}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
 .grid .card{content-visibility:auto;contain-intrinsic-size:auto 300px}.enter .grid .card:nth-child(n+13){animation:none}
@@ -433,7 +436,8 @@ fieldset{border:1px solid var(--lt-line);border-radius:14px;padding:12px 14px 4p
 .dhead>div:last-child{position:absolute;top:12px;right:12px}.dhead .ring{display:none}.dbody{padding:12px 14px 16px}.axis{font-size:22px}}
 /* toast */
 .ticker{position:fixed;left:0;right:0;bottom:0;height:30px;overflow:hidden;z-index:15;background:var(--lt-card);border-top:1px solid var(--lt-line);font-size:13px;display:flex;align-items:center}
-.ticker:empty{display:none}.ticker .tkv{flex:1;overflow:hidden;height:100%;display:flex;align-items:center;min-width:0}.ticker .tk{display:inline-flex;gap:28px;white-space:nowrap;will-change:transform}
+.ticker:empty,.ticker.off{display:none}.ticker .tkx{border:0;background:none;color:var(--lt-muted);cursor:pointer;font-size:14px;padding:0 10px;height:100%}.ticker .tkx:hover{color:var(--lt-text)}
+.modesw[aria-pressed=true]{background:var(--lt-soft)}.ticker .tkv{flex:1;overflow:hidden;height:100%;display:flex;align-items:center;min-width:0}.ticker .tk{display:inline-flex;gap:28px;white-space:nowrap;will-change:transform}
 .ticker .fixed{color:var(--lt-ok,#1a7f37)}
 details[open] .dfhint{display:none}.wsg{display:grid;grid-template-columns:max-content 1fr;gap:10px 16px;align-items:center;font-size:14px}.wsg .rng{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--lt-muted)}.wsg input{width:110px}
 @media(max-width:560px){.wsg{grid-template-columns:1fr;gap:4px}.wsg .rng{margin-bottom:8px}}
@@ -453,7 +457,7 @@ details[open] .dfhint{display:none}.wsg{display:grid;grid-template-columns:max-c
 @keyframes ring{from{stroke-dashoffset:var(--c)}}@keyframes arc{from{stroke-dasharray:0 999}}@keyframes shimmer{to{background-position:-200% 0}}
 @keyframes dlg{from{opacity:0;transform:translateY(16px) scale(.97)}}@keyframes dlgout{to{opacity:0;transform:translateY(10px) scale(.98)}}
 @keyframes toast{from{opacity:0;transform:translateY(16px) scale(.95)}}@keyframes toastout{to{opacity:0;transform:translateX(30px)}}
-@media(max-width:640px){.wrap{padding:8px 10px 40px}h1{font-size:17px}header{gap:8px}header .lbl{display:none}.logo{width:32px;height:22px}img.logo{width:36px;height:36px}
+@media(max-width:640px){.wrap{padding:8px 10px 40px}h1{font-size:17px}header{gap:8px}header .lbl{display:none}header{flex-wrap:wrap}header .meta{font-size:11px}.shops{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.kvs{grid-template-columns:1fr}.actbar .btn{padding:6px 10px;font-size:13px}.logo{width:32px;height:22px}img.logo{width:36px;height:36px}
 .seg{gap:2px;padding:4px}.seg button{font-size:13px;padding:9px 4px}.seg small{display:none}
 .kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:10px 12px}.kpi b{font-size:19px}
 .grid{grid-template-columns:1fr 1fr;gap:10px}.card .img{height:96px}.card .img img{max-height:88px}.card .p{font-size:17px}.card .ring{width:34px!important;height:34px!important}
@@ -470,6 +474,11 @@ const SECTIONS = {
   manage: { label: "⚙️ Manage", hint: "add, import, shops, settings", subs: [["add", "Add"], ["import", "Import"], ["edit", "Edit all"], ["links", "Link check"], ["notify", "Notifications"], ["shops", "Shops & jobs"], ["lab", "Parser lab"], ["settings", "Settings"], ["userscript", "Userscript"], ["backup", "Backup"], ["legal", "Legal"], ["about", "About B.R.I.C.K."]] },
 };
 
+// the simple view: what you own and what you want, in that order
+const SIMPLE_SECTIONS = {
+  collection: { label: "📦 My collection", hint: "what you own", subs: [["overview", "Overview"], ["sets", "Sets"]] },
+  deals: { label: "⭐ Wishlist", hint: "what you want", subs: [["watch", "My wishlist"], ["today", "Deals"]] },
+};
 class LegoTrackerPanel extends HTMLElement {
   constructor() {
     super();
@@ -615,6 +624,30 @@ class LegoTrackerPanel extends HTMLElement {
   }
   set narrow(v) { this._narrow = v; }
   set panel(_) {}
+  /** Simple (the default, per browser): your collection and your wishlist. Advanced: everything. */
+  get simple() { try { return localStorage.getItem("lego_tracker_mode") !== "advanced"; } catch (e) { return true; } }
+  setSimple(on) {
+    try { localStorage.setItem("lego_tracker_mode", on ? "simple" : "advanced"); } catch (e) { /* storage unavailable */ }
+    this.resetFilters(); this.persist(); this.render(true); this.showTicker();
+  }
+  /** The sections of the current mode. Simple shows what you own and what you want, in that order. */
+  sections() {
+    return this.simple ? SIMPLE_SECTIONS : SECTIONS;
+  }
+  /** Follow a link to "section/sub"; a page that only exists in the advanced view switches to it. */
+  goto(path) {
+    const s = this.state, [a, b] = path.split("/"), sec = this.sections()[a];
+    if (!sec || (b && !sec.subs.some(([k]) => k === b))) { try { localStorage.setItem("lego_tracker_mode", "advanced"); } catch (e) { /* storage unavailable */ } this.showTicker(); }
+    s.section = a; s.sub[a] = b; if (a === "log") s.logv.data = null;
+    this.closeDialog(true); this.resetFilters(); this.persist(); this.render(true);
+  }
+  get tickerHidden() { try { return localStorage.getItem("lego_tracker_ticker") === "off"; } catch (e) { return false; } }
+  setTickerHidden(off) {
+    try { if (off) localStorage.setItem("lego_tracker_ticker", "off"); else localStorage.removeItem("lego_tracker_ticker"); } catch (e) { /* storage unavailable */ }
+    this.showTicker();
+  }
+  /** The ticker is part of the advanced view, and can be closed in this browser. */
+  showTicker() { const el = this._tickerEl; if (el) el.classList.toggle("off", this.simple || this.tickerHidden); }
   colorTheme() { try { const c = localStorage.getItem("lego_tracker_colors"); return COLOR_THEMES.some(([k]) => k === c) ? c : "ha"; } catch (e) { return "ha"; } }
   // the host may get attributes only once it is in the page: an attribute set in the constructor makes Firefox
   // refuse to create the panel (NotSupportedError)
@@ -688,7 +721,8 @@ class LegoTrackerPanel extends HTMLElement {
     const track = el.querySelector(".tk");
     if (!html) { el.innerHTML = ""; this._tkPending = null; return; }
     if (!track) {
-      el.innerHTML = `<span class="lbl">📈</span><div class="tkv"><div class="tk"></div></div>`;
+      el.innerHTML = `<span class="lbl">📈</span><div class="tkv"><div class="tk"></div></div><button class="tkx" type="button" aria-label="${esc(t("Close the ticker"))}" title="${esc(t("Close the ticker in this browser (Manage → Settings → Ticker shows it again)"))}">✕</button>`;
+      el.querySelector(".tkx").onclick = (e) => { e.stopPropagation(); this.setTickerHidden(true); };
       el.addEventListener("mouseenter", () => { this._tkHold = true; }); el.addEventListener("mouseleave", () => { this._tkHold = false; });
       el.addEventListener("focusin", () => { this._tkHold = true; }); el.addEventListener("focusout", () => { this._tkHold = false; });
       el.addEventListener("click", (e) => {
@@ -870,20 +904,30 @@ class LegoTrackerPanel extends HTMLElement {
     const gridKey = `${s.section}/${s.sub[s.section]}/${JSON.stringify(s.f)}`;
     if (gridKey !== this._gridKey) { this._gridKey = gridKey; s.gridMax = GRID_PAGE; }   // new view or filter: first page again
     this._rendered = true;
-    const sec = SECTIONS[s.section], sub = s.sub[s.section];
+    const secs = this.sections();
+    if (!secs[s.section]) s.section = Object.keys(secs)[0];
+    const sec = secs[s.section];
+    const extra = !this.simple && s.section === "manage" && s.sub.manage === "secret";     // not in the navigation, still a page
+    if (!extra && !sec.subs.some(([k]) => k === s.sub[s.section])) s.sub[s.section] = sec.subs[0][0];
+    const sub = s.sub[s.section], simple = this.simple;
     const d = s.data;
     const status = d ? this.healthDot() : "";
     const keepToasts = root.querySelector(".toasts"), keepDlg = root.getElementById("dlg"), dlgScroll = keepDlg ? keepDlg.scrollTop : 0;
     root.innerHTML = `<style>${STYLE}</style><div class="wrap">
       <header>${this._narrow ? `<ha-menu-button></ha-menu-button>` : ""}<img class="logo" src="/lego_tracker_static/icon.png${d ? `?v=${encodeURIComponent(d.version)}` : ""}" alt="" onerror="this.outerHTML=this.dataset.fb" data-fb="${esc(BRICK)}"><div><h1>B.R.I.C.K.</h1><div class="meta">${d ? `v${esc(d.version)} · ${t("{n} sets tracked", { n: d.sets.length })}` : t("loading…")}</div></div>
-        <div class="hsp"></div>${status}<button class="btn ghost sm" data-act="discover" title="${t("Search shop links for sets that have none yet: a job you can follow and stop, spread out so every shop is searched at most once every 2 minutes")}">🔎 <span class="lbl">${t("Find links")}</span></button><button class="btn sm" data-act="refresh" ${this.fullRefreshAttr(t("Fetch all shop prices now"))}>↻ <span class="lbl">${t("Refresh prices")}</span></button></header>
+        <div class="hsp"></div>${simple ? "" : status}<button class="btn sm" id="addset" title="${t("Add a set to your collection or your wishlist")}">＋ <span class="lbl">${t("Add a set")}</span></button>
+        <button class="btn ghost sm modesw" id="modesw" aria-pressed="${simple ? "false" : "true"}" title="${t(simple ? "Show everything: logbook, shops, deals on every set, settings" : "Back to the simple view: your collection and your wishlist")}">${t(simple ? "Advanced" : "Simple")}</button>
+        ${simple ? "" : `<button class="btn ghost sm" data-act="discover" title="${t("Search shop links for sets that have none yet: a job you can follow and stop, spread out so every shop is searched at most once every 2 minutes")}">🔎 <span class="lbl">${t("Find links")}</span></button><button class="btn sm" data-act="refresh" ${this.fullRefreshAttr(t("Fetch all shop prices now"))}>↻ <span class="lbl">${t("Refresh prices")}</span></button>`}</header>
       ${d && d.api !== API_LEVEL ? `<div class="banner" style="border-color:var(--lt-bad,#c62828)">🔄 <span><b>${t("Restart Home Assistant to finish the update.")}</b> ${t("The new panel is loaded, but Home Assistant still runs the previous version of the integration, so some buttons and settings don't work yet. Settings → System → Restart.")}</span></div>` : ""}
       ${d && d.shop_settings && !d.shop_settings.ready ? `<div class="banner" style="border-color:var(--lt-bad,#c62828)">⚖️ <span><b>${t(d.shop_settings.imported ? "Accept the terms once to keep fetching prices." : "First step: import your shop settings.")}</b> ${t("Until then no shop or comparison site is contacted. Your sets and prices stay.")} <a id="gate_open">${t(d.shop_settings.imported ? "Read and accept" : "Import shop settings")} →</a></span></div>` : ""}
       <div id="jobbar"></div>
-      <nav class="seg" role="tablist">${Object.entries(SECTIONS).map(([k, v]) => `<button role="tab" data-sec="${k}" class="${k === s.section ? "on" : ""}">${t(v.label)}<small>${t(v.hint)}</small></button>`).join("")}<span class="ind"></span></nav>
-      <div class="sub">${sec.subs.map(([k, l]) => `<button data-sub="${k}" class="${k === sub ? "on" : ""}">${t(l)}${this.subCount(s.section, k)}</button>`).join("")}${s.section === "manage" ? `<button data-sub="secret" class="secretlink" tabindex="-1" aria-hidden="true"></button>` : ""}</div>
+      <nav class="seg" role="tablist">${Object.entries(secs).map(([k, v]) => `<button role="tab" data-sec="${k}" class="${k === s.section ? "on" : ""}">${t(v.label)}<small>${t(v.hint)}</small></button>`).join("")}<span class="ind"></span></nav>
+      <div class="sub">${sec.subs.map(([k, l]) => `<button data-sub="${k}" class="${k === sub ? "on" : ""}">${t(l)}${this.subCount(s.section, k)}</button>`).join("")}${s.section === "manage" && !simple ? `<button data-sub="secret" class="secretlink" tabindex="-1" aria-hidden="true"></button>` : ""}</div>
       <div id="content"></div></div><div class="ticker" id="ticker" role="marquee" aria-label="${t("Latest prices and news")}"></div><div class="toasts"></div><dialog id="dlg"></dialog>`;
     if (this._tickerEl) { root.getElementById("ticker").replaceWith(this._tickerEl); this.tickerLoop(); } else this._tickerEl = root.getElementById("ticker");
+    this.showTicker();
+    root.getElementById("addset").onclick = () => this.openAdd(s.section === "collection" ? "own" : "watch");
+    root.getElementById("modesw").onclick = () => this.setSimple(!simple);
     // keep notifications and an open set dialog alive across re-renders (e.g. when a job finishes)
     if (keepToasts) root.querySelector(".toasts").replaceWith(keepToasts);
     if (keepDlg) {
@@ -997,7 +1041,7 @@ class LegoTrackerPanel extends HTMLElement {
     const h = this.state.data.health || {}; const paused = Object.keys(h.paused_hours || {}).length;
     const cls = paused ? "bad" : h.errors ? "warn" : "";
     const txt = paused ? t(paused > 1 ? "{n} shops paused" : "{n} shop paused", { n: paused }) : h.errors ? t(h.errors > 1 ? "{n} errors" : "{n} error", { n: h.errors }) : t("all shops OK");
-    return `<span class="pill" title="${esc(this.state.data.transport)}" style="cursor:pointer" data-goto="manage/shops"><span class="dotst ${cls}"></span>${txt}</span>`;
+    return `<span class="pill" title="${esc(this.state.data.transport)}" style="cursor:pointer" data-goto="manage/shops"><span class="dotst ${cls}"></span><span class="lbl">${txt}</span></span>`;
   }
 
   renderContent(animate = false) {
@@ -1086,13 +1130,96 @@ class LegoTrackerPanel extends HTMLElement {
     const own = !s.owned ? btn(`data-cown="${n}"`, t("Add to my collection"), "＋") : "";
     return `<div class="cbtns">${watch}${own}</div>`;
   }
-  /** Go to Manage → Add, in watchlist or collection mode, optionally for a given set (number + picture). */
+  /** Open the add window (on top of the current page), in collection or wishlist mode, optionally for a given set. */
   goAdd(mode, set = null) {
-    const s = this.state;
-    s.section = "manage"; s.sub.manage = "add"; s.addMode = mode;
-    s.addPrefill = set ? { num: set.set_number, name: set.name, image: set.image } : null;
-    this.closeDialog(true); this.resetFilters(); this.persist(); this.render(true);
-    try { this.scrollIntoView({ block: "start" }); } catch (e) { /* ignore */ }
+    this.openAdd(mode, set ? { set_number: set.set_number, name: set.name, image: set.image, theme: set.theme } : null);
+  }
+  /** The "follow shop prices" switch for a set in the add window: an existing set shows its own choice, a new set starts off. */
+  shopsOf(num) { const x = this.sets.find((y) => y.set_number === num); return x ? x.shop_prices !== false : false; }
+  /** One window to add a set: choose "I have it" or "I want it", search the set database, fill in a few details, save. */
+  openAdd(mode = "own", pick = null) {
+    this.closeDialog(true);
+    const gen = (this._dlgGen = (this._dlgGen || 0) + 1);
+    const dlg = this.shadowRoot.getElementById("dlg");
+    const A = { mode: mode === "watch" ? "watch" : "own", pick, shops: pick ? this.shopsOf(pick.set_number) : false };
+    const today = new Date().toISOString().slice(0, 10);
+    const draw = () => {
+      if (gen !== this._dlgGen) return;
+      const own = A.mode === "own", p = A.pick, ex = p && this.sets.find((x) => x.set_number === p.set_number);
+      const choice = (v, icon, title, sub) => `<label class="${A.mode === v ? "on" : ""}"><input type="radio" name="am" value="${v}" ${A.mode === v ? "checked" : ""}><b>${icon} ${title}</b><span>${sub}</span></label>`;
+      const picked = p ? `<div class="prefill"><div class="img">${this.img({ image: p.image })}</div><div><b>${esc(p.set_number)} ${esc(p.name || "")}</b><div class="muted" style="font-size:12px">${esc([p.theme, p.year, p.pieces ? t("{n} pieces", { n: p.pieces }) : ""].filter(Boolean).join(" · "))}</div>
+          ${ex ? `<div style="font-size:12px;color:#9a6a00">${t(ex.owned ? "Already tracked and in your collection" : "Already tracked")}</div>` : ""}</div><button class="btn ghost sm" type="button" id="ad_clear" title="${esc(t("Another set"))}" aria-label="${esc(t("Another set"))}">✕</button></div>` : "";
+      const search = p ? "" : `<label style="display:block;font-size:13px;font-weight:600">🔎 ${t("Which set? Type a name or a set number")}<input id="ad_q" autocomplete="off" placeholder="${t("e.g. {example}", { example: "Millennium Falcon, 10281" })}" style="width:100%;margin-top:6px;font-size:16px;padding:10px 12px"></label><div id="ad_res" class="tlx" style="margin-top:8px;max-height:46vh;overflow:auto"></div>`;
+      const details = !p ? "" : own ? `<details class="adx"><summary>${t("Details (optional): quantity, price paid, purchase date, condition, location")}</summary>
+          <div class="form" style="margin-top:8px"><label>${t("Quantity")}<input id="ad_qty" type="number" value="1" min="1"></label><label>${t("Paid (€ each)")}<input id="ad_paid" type="text" inputmode="decimal" autocomplete="off" data-money></label><label>${t("Purchase date")}<input id="ad_date" type="date" max="${today}"></label>
+          <label>${t("Condition")}<select id="ad_cond"><option value="">–</option>${CONDITIONS.map((c) => `<option value="${c}">${t(c)}</option>`).join("")}</select></label><label>${t("Location")}<input id="ad_loc" placeholder="${t("e.g. {example}", { example: t("attic, cupboard 2") })}"></label></div></details>
+          <div class="rule${A.shops ? "" : " off"}" style="margin-top:10px"><label class="switch"><input type="checkbox" id="ad_shops" ${A.shops ? "checked" : ""}><i></i></label><div style="flex:1"><b>🏪 ${t("Follow shop prices")}</b><div class="sum">${t("Off: the set is only kept in your collection. On: the shops are checked for this set too, like for your wishlist.")}</div></div></div>`
+        : `<div class="form" style="margin-top:4px"><label>${t("Target price (€) – notify when the price drops below it")}<input id="ad_target" type="text" inputmode="decimal" autocomplete="off" data-money placeholder="${t("optional")}"></label></div>
+          <p class="muted" style="font-size:12px;margin:6px 0 0">🏪 ${t("The shops are checked for this set automatically; you get a message when there is a deal.")}</p>`;
+      dlg.innerHTML = `<div class="dhead" style="grid-template-columns:1fr auto"><div><h2>＋ ${t("Add a set")}</h2></div><div><button class="x" id="x" aria-label="${t("Close")}">✕</button></div></div>
+        <div class="dbody"><div class="radio">${choice("own", "📦", t("I have this set"), t("Put it in my collection"))}${choice("watch", "⭐", t("I want this set"), t("Put it on my wishlist and watch the shops"))}</div>
+        ${search}${picked}${details}
+        ${p ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn" id="ad_save" type="button">${own ? "📦 " + t("Add to my collection") : "⭐ " + t("Add to my wishlist")}</button><button class="btn ghost" id="ad_cancel" type="button">${t("Cancel")}</button></div>` : ""}</div>`;
+      if (!dlg.open) dlg.showModal();
+      const q = (id) => dlg.querySelector("#" + id);
+      q("x").onclick = () => this.closeDialog();
+      dlg.querySelectorAll("input[name=am]").forEach((r) => r.onchange = () => { A.mode = r.value; draw(); });
+      if (q("ad_clear")) q("ad_clear").onclick = () => { A.pick = null; draw(); };
+      if (q("ad_cancel")) q("ad_cancel").onclick = () => this.closeDialog();
+      if (q("ad_shops")) q("ad_shops").onchange = (e) => { A.shops = e.target.checked; e.target.closest(".rule").classList.toggle("off", !A.shops); };
+      const qi = q("ad_q");
+      if (qi) {
+        setTimeout(() => { try { qi.focus(); } catch (e) { /* ignore */ } }, 30);
+        let sid = 0, tm = null;
+        const show = async () => {
+          const out = q("ad_res"), v = qi.value.trim(), my = ++sid; if (!out) return;
+          if (v.length < 2) { out.innerHTML = ""; return; }
+          let r; try { r = await this._hass.callWS({ type: "lego_tracker/setdb/search", q: v, limit: 12 }); } catch (e) { r = { count: 0, items: [] }; }
+          if (my !== sid || gen !== this._dlgGen) return;
+          const num = (v.match(/^\s*(\d{3,7})(?:-\d+)?\s*$/) || [])[1];
+          const items = r.items.slice();
+          if (num && !items.some((x) => x.set_number === num)) items.push({ set_number: num, name: "", manual: true });
+          this._adItems = items;
+          out.innerHTML = !items.length ? `<p class="muted" style="font-size:13px">${r.count ? t("Nothing found.") : t("The LEGO set database is not downloaded yet (within 10 minutes after Home Assistant starts).")} ${t("Type the set number (3–7 digits) to add it anyway.")}</p>`
+            : `<ul style="list-style:none;padding:0;margin:0">${items.map((x, i) => `<li class="tlr click" data-adi="${i}" tabindex="0" style="cursor:pointer;padding:6px 0"><div class="tthumb">${x.manual ? `<div class="ph">＋</div>` : this.img(x)}</div><div class="tbody"><b>${esc(x.set_number)} ${esc(x.manual ? t("Add set number {number}", { number: x.set_number }) : x.name)}</b><div class="t">${x.manual ? t("Not in the set database; name, picture and data are looked up after adding.") : [x.theme, x.subtheme, x.year, x.pieces ? t("{n} pieces", { n: x.pieces }) : ""].filter(Boolean).map(esc).join(" · ")}${x.owned ? " · 📦 " + t("owned") : x.tracked ? " · " + t("Already tracked") : ""}</div></div></li>`).join("")}</ul>`;
+          out.querySelectorAll("[data-adi]").forEach((li) => { const go = () => { const x = this._adItems[+li.dataset.adi]; if (x) { A.pick = x; A.shops = this.shopsOf(x.set_number); draw(); } }; li.onclick = go; li.onkeydown = (e) => { if (e.key === "Enter") go(); }; });
+        };
+        qi.addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(show, 250); });
+        qi.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); clearTimeout(tm); const first = this._adItems && q("ad_res").querySelector("[data-adi]"); if (first && this._adItems.length === 1) first.click(); else show(); } });
+      }
+      const sv = q("ad_save"); if (sv) sv.onclick = () => {
+        const v = (id) => (q(id) || {}).value?.trim?.() || "", x = A.pick, n = x.set_number;
+        const known = this.sets.find((y) => y.set_number === n);
+        const d = { set_number: n, owned: A.mode === "own" };
+        if (!x.manual) for (const k of ["name", "theme", "subtheme"]) if (x[k]) d[k] = x[k];
+        if (!x.manual && x.pieces) d.pieces = +x.pieces;
+        if (A.mode === "own") {
+          if (!known || A.shops !== (known.shop_prices !== false)) d.shop_prices = !!A.shops;   // an existing set keeps its choice
+          if (v("ad_qty")) d.quantity = Math.max(1, +v("ad_qty") || 1);
+          if (v("ad_paid")) { const m = +money(v("ad_paid")); if (!(m >= 0)) return this.toast(t("{field}: invalid number", { field: t("Paid (€ each)") }), "err"); if (m > 2000 && !confirm(t("A price paid above € 2000: that is very high for a LEGO set. Did the decimal comma get lost? Save anyway?"))) return; d.paid = m; }
+          if (v("ad_date")) d.purchase_date = v("ad_date");
+        } else {
+          d.shop_prices = true;
+          if (v("ad_target")) { const m = +money(v("ad_target")); if (!(m >= 0)) return this.toast(t("{field}: invalid number", { field: t("Target price") }), "err"); d.target_price = m; }
+        }
+        // everything is read now: the window may change while the set is being saved
+        const mode = A.mode, extra = {};
+        if (mode === "own") { if (v("ad_cond")) extra.condition = v("ad_cond"); if (v("ad_loc")) extra.location = v("ad_loc"); }
+        const label = `${n} ${x.manual ? "" : x.name || ""}`.trim();
+        this.busy(sv, t("Adding…"), async () => {
+          if (mode === "watch" && known) {           // already tracked: put it on the wishlist and follow its shops
+            const f = { watch: true, shop_prices: true }; if (d.target_price != null) f.target_price = d.target_price;
+            await this._hass.callWS({ type: "lego_tracker/update_set", set_number: n, fields: f });
+          } else await this.svc("add_set", d);
+          if (Object.keys(extra).length) await this._hass.callWS({ type: "lego_tracker/update_set", set_number: n, fields: extra });
+          const mine = mode === "own";
+          this.toast(t(mine ? "{set} is in your collection" : "{set} is on your wishlist", { set: label }), "ok");
+          await this.load();
+          if (gen === this._dlgGen) { A.pick = null; draw(); }
+        });
+      };
+    };
+    draw();
   }
   card(s, i = 0, mode = "deal") {
     const store = s.best_retailer ? this.state.data.retailers[s.best_retailer] : "";
@@ -1238,7 +1365,7 @@ class LegoTrackerPanel extends HTMLElement {
     const find = (n) => (this.state.newsets.items || []).find((x) => x.set_number === n);
     root.querySelectorAll("[data-nswatch]").forEach((b) => b.onclick = (e) => { e.stopPropagation(); this.busy(b, "", async () => {
       const n = b.dataset.nswatch;
-      if (this.sets.find((x) => x.set_number === n)) await this._hass.callWS({ type: "lego_tracker/update_set", set_number: n, fields: { watch: true } });
+      if (this.sets.find((x) => x.set_number === n)) await this._hass.callWS({ type: "lego_tracker/update_set", set_number: n, fields: { watch: true, shop_prices: true } });
       else await this.svc("add_set", { set_number: n });
       this.state.newsets = null; await this.load(); this.toast(t("{set} is on your watchlist", { set: n }), "ok");
     }); });
@@ -1333,7 +1460,7 @@ class LegoTrackerPanel extends HTMLElement {
     const find = (n) => ((C.r && C.r.items) || []).find((x) => x.set_number === n);
     root.querySelectorAll("[data-cwatch2]").forEach((b) => b.onclick = (e) => { e.stopPropagation(); this.busy(b, "", async () => {
       const n = b.dataset.cwatch2;
-      if (this.sets.find((x) => x.set_number === n)) await this._hass.callWS({ type: "lego_tracker/update_set", set_number: n, fields: { watch: true } });
+      if (this.sets.find((x) => x.set_number === n)) await this._hass.callWS({ type: "lego_tracker/update_set", set_number: n, fields: { watch: true, shop_prices: true } });
       else await this.svc("add_set", { set_number: n });
       C.at = 0; await this.load(); this.toast(t("{set} is on your watchlist", { set: n }), "ok");
     }); });
@@ -1365,18 +1492,17 @@ class LegoTrackerPanel extends HTMLElement {
     const exc = always.length ? `<h4 style="margin:14px 0 4px">${t("Shown anyway (exceptions)")} <span class="muted" style="font-weight:400">${always.length}</span></h4>`
       + always.map((n) => setRow(n, `<button class="btn ghost sm dfx" type="button" data-dfx="${esc(n)}" data-show="0" title="${esc(t("The deal settings apply to this set again"))}">✕ ${t("Leave out again")}</button>`)).join("") : "";
     return `<div class="panel" style="border-left:4px solid var(--lt-accent)"><b>🔕 ${t("Left out = also no notifications")}</b>
-        <p style="margin:6px 0 0;font-size:13px">${t("Sets that fall outside these settings don't appear under Today and All prices, don't count as a deal, and you get no deal or price notifications for them (also not in the daily digest or the ticker). Notification rules for sets you picked one by one keep working. Your watchlist still shows them.")}</p>
+        ${this.why(t("Sets that fall outside these settings don't appear under Today and All prices, don't count as a deal, and you get no deal or price notifications for them (also not in the daily digest or the ticker). Notification rules for sets you picked one by one keep working. Your watchlist still shows them."))}
         <details id="df_list" ${this.state.dfOpen ? "open" : ""} style="margin-top:8px"><summary style="cursor:pointer;font-size:13px"><b>${t("Left out now: {n} sets", { n: blocked })}</b>${always.length ? ` · ${t("{n} shown anyway", { n: always.length })}` : ""} <span class="muted dfhint">(${t("click to show")})</span></summary>
           ${blocked || always.length ? list + exc : `<p class="muted" style="font-size:13px">${t("No set is left out with these settings.")}</p>`}</details></div>
-      <div class="panel"><h3>🏷️ ${t("What counts as a deal")}</h3><p class="muted" style="font-size:13px">${t("A set is a deal when one of these is true. The deal score (0–100) weighs the discount on the RRP, the distance to the lowest price ever, the discount on the 90-day median and a reached target price.")}</p>
+      <div class="cols2"><div class="panel"><h3>🏷️ ${t("What counts as a deal")}</h3>${this.why(t("A set is a deal when one of these is true. The deal score (0–100) weighs the discount on the RRP, the distance to the lowest price ever, the discount on the 90-day median and a reached target price."))}
         <div class="form"><label title="${t("Discount on the RRP (or, without RRP, on the 90-day median) from which a set counts as a deal")}">${t("Discount threshold (%)")} ⓘ<input id="o_thr" type="number" min="1" max="90" value="${st.discount_threshold}"></label>
         <label title="${t("A set with at least this deal score counts as a deal (70 = top deal)")}">${t("Deal score at least")} ⓘ<input id="o_dscore" type="number" min="1" max="100" value="${st.deal_min_score ?? 70}"></label>
         <label title="${t("How long prices must be followed before “lowest ever” means something")}">${t("Min. days of history for “lowest ever”")} ⓘ<input id="o_hist" type="number" min="0" max="90" value="${st.min_history_days}"></label>
         <label class="chk" style="align-self:end" title="${t("The lowest price since you follow the set counts as a deal")}"><input type="checkbox" id="o_datl" ${st.deal_atl !== false ? "checked" : ""}> ${t("Lowest ever = deal")}</label>
         <label class="chk" style="align-self:end" title="${t("A price at or below your target price counts as a deal")}"><input type="checkbox" id="o_dtgt" ${st.deal_target !== false ? "checked" : ""}> ${t("Target price reached = deal")}</label></div></div>
       <div class="panel"><h3>🎯 ${t("Which sets")}</h3>
-        <p style="font-size:13px;margin:0 0 4px">${t("Only sets within these limits count as a deal and show under Deals, in the ticker and in deal and price notifications. Your watchlist keeps showing every set.")}</p>
-        <p class="muted" style="font-size:12px;margin:0 0 10px">${t("Example: price from 20 to 200 and discount at least 30 = only sets between €20 and €200 with at least 30 % off the RRP. Leave a field empty for no limit.")}</p>
+        ${this.why(t("Only sets within these limits count as a deal and show under Deals, in the ticker and in deal and price notifications. Your watchlist keeps showing every set.") + "<br>" + t("Example: price from 20 to 200 and discount at least 30 = only sets between €20 and €200 with at least 30 % off the RRP. Leave a field empty for no limit."))}<div style="height:8px"></div>
         <div class="wsg">
           <span>${t("Lowest price now")}</span><span class="rng">${t("from")} ${num("df_minp", f.min_price, t("no limit"))} ${t("to")} ${num("df_maxp", f.max_price, t("no limit"))} €</span>
           <span>${t("Discount on the RRP")}</span><span class="rng">${t("at least")} ${num("df_mind", f.min_discount, t("no limit"))} %</span>
@@ -1385,18 +1511,19 @@ class LegoTrackerPanel extends HTMLElement {
         <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:12px">
           <label class="chk" style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="df_owned" ${f.skip_owned ? "checked" : ""}> ${t("Leave out sets I own")}</label>
           <label class="chk" style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="df_ret" ${f.skip_retired ? "checked" : ""}> ${t("Leave out retired sets")}</label></div></div>
-      <div class="panel"><h3>🔎 ${t("Deals on every LEGO set")}</h3><p class="muted" style="font-size:13px">${t("Also sets you don't follow are looked up for deals on a comparison site, spread over the day (Deals → All LEGO sets). Retired sets are left out; whether a set is retired is checked every month. The themes, prices and pieces above and below apply too. A notification rule with “Deal on a set you don't follow” tells you about them.")}</p>
+      </div><div class="panel"><h3>🔎 ${t("Deals on every LEGO set")}</h3>${this.why(t("Also sets you don't follow are looked up for deals on a comparison site, spread over the day (Deals → All LEGO sets). Retired sets are left out; whether a set is retired is checked every month. The themes, prices and pieces above and below apply too. A notification rule with “Deal on a set you don't follow” tells you about them."))}
         <div class="form"><label>${t("Sets looked up per day")}<select id="df_scan">${(st.scan_choices || [0, 100, 300, 600, 1000]).map((v) => `<option value="${v}" ${v === (this.state.dfScan ?? st.catalog_scan) ? "selected" : ""}>${v ? t("{n} sets a day", { n: v }) : t("Off")}</option>`).join("")}</select></label></div></div>
-      <div class="panel"><h3>🧱 ${t("Themes")} <span class="muted" style="font-weight:400;font-size:13px">${t("{n} switched off", { n: f.themes_off.length })}</span></h3>
+      <details class="panel fold" id="df_thp" ${this.state.dfThOpen || this.state.dfq ? "open" : ""}><summary><h3>🧱 ${t("Themes")} <span class="muted" style="font-weight:400;font-size:13px">${t("{n} switched off", { n: f.themes_off.length })}</span></h3></summary>
         <p class="muted" style="font-size:13px">${t("Untick a theme to leave it out of Deals and notifications. Your own themes come first (with the number of sets).")}</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><input id="df_q" placeholder="${t("Search a theme")}" value="${esc(this.state.dfq || "")}" style="max-width:240px">
           <button class="btn ghost sm" id="df_on" type="button">✓ ${t("All on")}</button><button class="btn ghost sm" id="df_off" type="button">✕ ${t("All off")}</button></div>
-        <div class="chips" id="df_chips">${chips}</div></div>
+        <div class="chips" id="df_chips">${chips}</div></details>
       <div class="panel" style="position:sticky;bottom:40px;z-index:2;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="df_save">💾 ${t("Save deal settings")}</button><span class="muted" style="font-size:13px">${t("After saving the integration restarts briefly (a running job stops).")}</span></div>`;
   }
   bindDealSettings(root, $) {
     const f = this.state.dfDraft, kk = (x) => String(x || "").toLowerCase().replace(/^lego /, "").replace(/[^a-z0-9]/g, "");
     const dl = $("df_list"); if (dl) dl.ontoggle = () => { this.state.dfOpen = dl.open; };
+    const dt = $("df_thp"); if (dt) dt.ontoggle = () => { this.state.dfThOpen = dt.open; };
     root.querySelectorAll(".dfx").forEach((b) => b.onclick = () => this.busy(b, "…", async () => {
       const show = b.dataset.show === "1";
       await this._hass.callWS({ type: "lego_tracker/deal_exception", set_number: b.dataset.dfx, show });
@@ -1604,7 +1731,7 @@ class LegoTrackerPanel extends HTMLElement {
     const out = [], E = this.state.errs;
     for (const s of this.sets) {
       const offers = Object.entries(s.offers || {});
-      if (!offers.length) out.push({ s, rid: null, o: null, type: "nolinks", label: t("No shop link at all"), msg: t("No shop is linked to this set yet.") });
+      if (!offers.length && s.shop_prices !== false) out.push({ s, rid: null, o: null, type: "nolinks", label: t("No shop link at all"), msg: t("No shop is linked to this set yet.") });
       for (const [rid, o] of offers) {
         if (!(o.error || o.link_status === "suspect")) continue;
         if (o.ignored && !E.showIgnored) continue;
@@ -1807,7 +1934,7 @@ class LegoTrackerPanel extends HTMLElement {
   /** Filter the logbook on one set and jump there (used from the set dialog). */
   showLogFor(num) {
     Object.assign(this.state.logv, { level: "", kind: "", retailer: "", source: "", status: "", set: num, q: "", data: null, open: null });
-    this.state.section = "log"; this.state.sub.log = "all"; this.persist(); this.closeDialog(); this.render(true);
+    this.goto("log/all");
   }
   /** Logbook → Open errors: how many were solved and how many came in (today, 7 and 30 days), charts per
    * day / week / month, and the latest solved or new errors (click to open the set). */
@@ -2112,7 +2239,8 @@ class LegoTrackerPanel extends HTMLElement {
         <div class="tscroll"><table class="tbl"><tr><th></th><th class="num">${t("At most")}</th></tr>
         ${[["watch", t("Watchlist sets at a good price (🔥 or better)")], ["deals", t("Deals (deal score at least the minimum under Deals → Settings)")], ["news", t("News")]].map(([k, l]) => `<tr><td><label class="chk" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="o_tk_${k}" ${(st.ticker || {})[k] ? "checked" : ""}> ${esc(l)}</label></td>
           <td class="num"><input id="o_tkn_${k}" type="text" inputmode="numeric" autocomplete="off" style="width:70px" value="${(st.ticker || {})["max_" + k] ?? 3}"></td></tr>`).join("")}</table></div>
-        <label class="chk" style="margin-top:8px"><input type="checkbox" id="o_tk_shuffle" ${(st.ticker || {}).shuffle !== false ? "checked" : ""}> ${t("Mix news, deals and watchlist")}</label></div>
+        <label class="chk" style="margin-top:8px"><input type="checkbox" id="o_tk_shuffle" ${(st.ticker || {}).shuffle !== false ? "checked" : ""}> ${t("Mix news, deals and watchlist")}</label>
+        ${this.tickerHidden ? `<p style="margin:10px 0 0">${t("You closed the ticker in this browser.")} <button class="btn ghost sm" id="o_tk_show" type="button">${t("Show the ticker again")}</button></p>` : ""}</div>
       <div class="panel"><h3>🏪 ${t("Shops")}</h3><p>${t("Tick the shops to check. “Pause automatically” pauses a shop after a block (1 → 3 → 6 → 12 → 24 h); switch it off if you don't want that (more risk of stricter blocks).")}</p>
         <p>${t("The search URL decides how “Find links” finds a product; every shop has a default that you can change. Easiest: search the shop for e.g. “lego 10311”, copy the address bar and paste it here — the set number is replaced by {query} automatically. {query} = “LEGO + set number”, {number} = the set number, {locale} = the country of the official shop. ↺ restores the default.", { query: "<code>{query}</code>", number: "<code>{number}</code>", locale: "<code>{locale}</code>" })}</p>
         <div class="form" style="max-width:420px"><label>${t("Country of the official shop (language-country)")}<input id="o_locale" value="${esc(st.lego_locale || "nl-be")}" placeholder="nl-be"></label></div>
@@ -2199,25 +2327,31 @@ class LegoTrackerPanel extends HTMLElement {
       const state = !r.enabled ? ["", t("disabled")] : r.paused_hours > 0 ? ["bad", t("paused ({time})", { time: dur(r.paused_hours * 3600) })] : r.errors ? ["warn", t(r.errors > 1 ? "{n} errors" : "{n} error", { n: r.errors })] : ["", r.offers ? t("works") : t("no links")];
       return `<div class="shop click" style="--i:${i}" data-shop="${esc(rid)}" tabindex="0" title="${esc(t("Click for the last requests of this shop: what was asked, what came back and why it failed"))}"><h4><span class="dotst ${state[0]}"></span>${esc(r.label)}</h4><div class="muted" style="font-size:13px">${state[1]}${r.paused_hours > 0 ? ` <button class="btn ghost sm" data-resume="${esc(rid)}">▶ ${t("Resume")}</button>` : ""}</div>
         <div class="meter"><i style="width:${Math.round(ratio * 100)}%"></i></div>
-        <div class="kv"><span>${t("Links")}</span><b>${r.offers}</b></div><div class="kv"><span>${t("With a price")}</span><b>${r.ok}</b></div><div class="kv"><span>${t("Cheapest for")}</span><b>${t("{n} sets", { n: r.cheapest })}</b></div><div class="kv"><span>${t("Last success")}</span><b>${ago(r.last_ok)}</b></div>
+<div class="kvs"><div class="kv"><span>${t("Links")}</span><b>${r.offers}</b></div><div class="kv"><span>${t("With a price")}</span><b>${r.ok}</b></div><div class="kv"><span>${t("Cheapest for")}</span><b>${t("{n} sets", { n: r.cheapest })}</b></div><div class="kv"><span>${t("Last success")}</span><b>${ago(r.last_ok)}</b></div></div>
         ${r.errors ? `<a class="muted" style="font-size:12px;cursor:pointer" data-shoplog="${esc(rid)}">📜 ${t("Show failed checks")} →</a>` : ""}</div>`;
     }).join("");
     const failing = Object.entries(st).flatMap(([rid, r]) => r.failing.map((f) => ({ ...f, rid, shop: r.label })));
     const d = this.state.data, last = d.last;
     const lastTxt = last ? `${esc(tx(last.label))}: ${last.cancelled ? t("stopped") : t("done")} ${ago(last.finished)} · ${last.done}/${last.total}${last.updated ? ` · ${t("{n} updated", { n: last.updated })}` : ""}${last.found ? ` · ${t("{n} found", { n: last.found })}` : ""}${last.errors ? ` · ${t("{n} errors", { n: last.errors })}` : ""}` : t("no job run since the last restart");
     const pausedTxt = Object.entries(d.paused || {}).map(([k, h]) => `${esc(k)} (${dur(h * 3600)})`).join(", ");
-    const actions = `<div class="panel"><h3>⚡ ${t("Actions")}</h3><div class="actions">
-      <div class="action"><b>🔎 ${t("Find missing shop links")}</b><p>${t("Searches every shop for a product page of each set without a link. Every title found is checked for the set number, accessories and knock-off brands.")}</p><button class="btn" data-act="discover">${t("Find links")}</button></div>
-      <div class="action"><b>↻ ${t("Refresh shop prices")}</b><p>${t("Fetches the price for every linked page. Shops are queried in parallel, each shop calmly one after another.")}</p><button class="btn" data-act="refresh" ${this.fullRefreshAttr("")}>${t("Refresh prices")}</button></div>
-      <div class="action"><b>ℹ️ ${t("Fill in set data")}</b><p>${t("First gets the RRP, image and name from the official shop, then fills in theme, year and pieces via the set data sources (keys under Settings) or the public set data page. Replaces names that came from a wrong product; values you entered yourself are kept.")}</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto"><button class="btn" data-act="enrich">${t("Fill in")}</button><button class="btn ghost" data-act="enrich" data-all="1" title="${t("Also sets that already look complete")}">${t("Everything again")}</button><button class="btn ghost" id="pieces_go" type="button" title="${esc(t("Looks up the piece count of every set again in the best source (the official count first) and replaces counts from a weaker source. A count you typed yourself stays."))}">🧱 ${t("Piece counts again")}</button></div></div>
-      <div class="action"><b>🔗 ${t("Check links")}</b><p>${t("Judges all links again and shows suspicious or unchecked links, so you can approve or replace them.")}</p><button class="btn" data-goto="manage/links">${t("Go to link check")}</button></div></div></div>
-      <div class="panel"><h3>⏰ ${t("Automatic checks")}</h3><p>${this.scheduleLine()} <a data-goto="manage/settings" style="cursor:pointer">${t("Change under Settings")} →</a></p>
-      <p><b>${t("Last job:")}</b> ${lastTxt}</p>${pausedTxt ? `<p><b>${t("Paused after a block:")}</b> ${pausedTxt}. ${t("With the buttons you can choose to try anyway.")} <button class="btn ghost sm" data-resume="">▶ ${t("Lift all pauses")}</button></p>` : ""}</div>`;
-    return `${this.shopSettingsPanel()}${actions}<div class="panel"><h3>🏪 ${t("Shop status")}<span class="hsp"></span><span class="pill">${esc(this.state.data.transport)}</span></h3><p>${t("After a block a shop is paused automatically for a while (1 → 3 → 6 → 12 → 24 h) so the protection doesn't get stricter.")}</p></div>
-      <div class="shops">${cards}</div>
-      <div class="panel" style="margin-top:16px"><h3>⚠️ ${t("Offers without a price")} <span class="muted" style="font-weight:400">${failing.length}</span><span class="hsp"></span>${failing.length ? `<a class="btn ghost sm" data-goto="log/errors">${t("Fix in the logbook")} →</a>` : ""}</h3>${failing.length ? `<div class="tscroll"><table class="tbl"><tr><th>Set</th><th>${t("Shop")}</th><th>${t("Message")}</th></tr>${failing.map((f) => `<tr class="click" data-set="${esc(f.set_number)}"><td><b>${esc(f.set_number)}</b> ${esc(f.name || "")}</td><td>${esc(f.shop)}</td><td class="err">${esc(tx(f.error))}${f.suspect != null ? ` ${approveBtn(f.set_number, f.rid, f.suspect)}` : ""}</td></tr>`).join("")}</table></div>` : `<p class="ok">${t("All OK.")}</p>`}</div>
-      <div class="panel"><h3>🧩 ${t("Does a shop keep blocking?")}</h3><p>1. ${t("Enter the price by hand: click a set → Shops → price field. A manual price always wins.")}<br>2. ${t("Install the {link} in Tampermonkey: your own browser sends the price when you visit a product page.", { link: `<a data-goto="manage/userscript" style="cursor:pointer">${t("userscript")}</a>` })}<br>3. ${t("Or switch off “pause automatically” per shop under {link}.", { link: `<a data-goto="manage/settings" style="cursor:pointer">${t("Settings")}</a>` })}<br>4. ${t("Use the action {action} from an automation or n8n.", { action: "<code>lego_tracker.report_price</code>" })}</p></div>`;
+    const tip = (x) => `title="${esc(x)}"`;
+    const actions = `<div class="panel"><h3>⚡ ${t("Actions")}</h3><div class="actbar">
+      <button class="btn" data-act="discover" ${tip(t("Searches every shop for a product page of each set without a link. Every title found is checked for the set number, accessories and knock-off brands."))}>🔎 ${t("Find links")}</button>
+      <button class="btn" data-act="refresh" ${this.fullRefreshAttr(t("Fetches the price for every linked page. Shops are queried in parallel, each shop calmly one after another."))}>↻ ${t("Refresh prices")}</button>
+      <button class="btn ghost" data-act="enrich" ${tip(t("First gets the RRP, image and name from the official shop, then fills in theme, year and pieces via the set data sources (keys under Settings) or the public set data page. Replaces names that came from a wrong product; values you entered yourself are kept."))}>ℹ️ ${t("Fill in set data")}</button>
+      <button class="btn ghost" data-act="enrich" data-all="1" ${tip(t("Also sets that already look complete"))}>${t("Everything again")}</button>
+      <button class="btn ghost" id="pieces_go" type="button" ${tip(t("Looks up the piece count of every set again in the best source (the official count first) and replaces counts from a weaker source. A count you typed yourself stays."))}>🧱 ${t("Piece counts again")}</button>
+      <button class="btn ghost" data-goto="manage/links" ${tip(t("Judges all links again and shows suspicious or unchecked links, so you can approve or replace them."))}>🔗 ${t("Check links")}</button></div>
+      <div class="muted" style="font-size:13px;margin-top:10px">⏰ ${this.scheduleLine()} <a data-goto="manage/settings" style="cursor:pointer">${t("Change under Settings")} →</a><br><b>${t("Last job:")}</b> ${lastTxt}</div>
+      ${pausedTxt ? `<p style="margin:8px 0 0"><b>${t("Paused after a block:")}</b> ${pausedTxt}. <button class="btn ghost sm" data-resume="">▶ ${t("Lift all pauses")}</button></p>` : ""}</div>`;
+    return `${actions}<div class="panel"><h3>🏪 ${t("Shop status")}<span class="hsp"></span><span class="pill">${esc(this.state.data.transport)}</span></h3>
+      ${this.why(t("After a block a shop is paused automatically for a while (1 → 3 → 6 → 12 → 24 h) so the protection doesn't get stricter.") + "<br><br>" + `1. ${t("Enter the price by hand: click a set → Shops → price field. A manual price always wins.")}<br>2. ${t("Install the {link} in Tampermonkey: your own browser sends the price when you visit a product page.", { link: `<a data-goto="manage/userscript" style="cursor:pointer">${t("userscript")}</a>` })}<br>3. ${t("Or switch off “pause automatically” per shop under {link}.", { link: `<a data-goto="manage/settings" style="cursor:pointer">${t("Settings")}</a>` })}<br>4. ${t("Use the action {action} from an automation or n8n.", { action: "<code>lego_tracker.report_price</code>" })}`, t("Does a shop keep blocking?"))}
+      <div class="shops" style="margin-top:10px">${cards}</div></div>
+      <details class="panel fold" ${failing.length ? "" : ""}><summary><h3>⚠️ ${t("Offers without a price")} <span class="muted" style="font-weight:400">${failing.length}</span><span class="hsp"></span>${failing.length ? `<a class="btn ghost sm" data-goto="log/errors">${t("Fix in the logbook")} →</a>` : ""}</h3></summary>${failing.length ? `<div class="tscroll"><table class="tbl"><tr><th>Set</th><th>${t("Shop")}</th><th>${t("Message")}</th></tr>${failing.map((f) => `<tr class="click" data-set="${esc(f.set_number)}"><td><b>${esc(f.set_number)}</b> ${esc(f.name || "")}</td><td>${esc(f.shop)}</td><td class="err">${esc(tx(f.error))}${f.suspect != null ? ` ${approveBtn(f.set_number, f.rid, f.suspect)}` : ""}</td></tr>`).join("")}</table></div>` : `<p class="ok">${t("All OK.")}</p>`}</details>
+      ${this.shopSettingsPanel()}`;
   }
+  /** A short "how does this work?" that opens on a click, instead of a paragraph that is always there. */
+  why(html, label = null) { return `<details class="why"><summary>ⓘ ${label ? esc(label) : t("How does this work?")}</summary><div class="whyb">${html}</div></details>`; }
   /** The legal terms, in full (Manage → Legal, the import wizard and the one-time acceptance). */
   legalHtml() {
     const sec = [
@@ -2239,7 +2373,7 @@ class LegoTrackerPanel extends HTMLElement {
     const when = ss.accepted ? new Date(ss.accepted * 1000).toLocaleString(LANG) : null;
     const state = ss.ready ? `✅ ${t("{n} shops and {m} comparison sites from your shop settings; terms accepted on {when}.", { n: ss.shops, m: ss.comparison_sites, when: esc(when) })}`
       : ss.imported ? `⚠️ ${t("Shop settings present, terms not accepted yet: nothing is fetched.")}` : `⚠️ ${t("No shop settings imported: nothing is fetched.")}`;
-    return `<div class="panel"><h3>🗂️ ${t("Shop settings")}</h3><p>${state}</p><p class="muted">${t("Which shops and comparison sites your Home Assistant contacts, with their addresses, comes from a shop settings file you import. Export it to keep a copy or to move it to another installation.")}</p>
+    return `<div class="panel"><h3>🗂️ ${t("Shop settings")}</h3><p style="margin:0 0 8px">${state}</p>${this.why(t("Which shops and comparison sites your Home Assistant contacts, with their addresses, comes from a shop settings file you import. Export it to keep a copy or to move it to another installation."))}<div style="height:8px"></div>
       <button class="btn" id="ss_import">⬆ ${t("Import shop settings")}</button> ${ss.imported && !ss.ready ? `<button class="btn" id="ss_accept">⚖️ ${t("Read and accept")}</button> ` : ""}${ss.imported ? `<button class="btn ghost" id="ss_export">⬇ ${t("Export shop settings")}</button> <button class="btn ghost" id="ss_withdraw">✋ ${t("Withdraw and stop fetching")}</button>` : ""}</div>`;
   }
   /** Manage → About B.R.I.C.K.: what the name stands for, the version, the trademark notice and links. */
@@ -2327,7 +2461,7 @@ class LegoTrackerPanel extends HTMLElement {
     const s = this.state, $ = (id) => root.querySelector("#" + id), on = (sel, ev, fn) => root.querySelectorAll(sel).forEach((e) => e.addEventListener(ev, fn));
     this.bindCards(root);
     this.shadowRoot.querySelectorAll("[data-gridmore]").forEach((el) => { el.onclick = () => { const y = window.scrollY; s.gridMax = (s.gridMax || GRID_PAGE) + GRID_PAGE; this.render(false); window.scrollTo(0, y); }; });
-    this.shadowRoot.querySelectorAll("[data-goto]").forEach((el) => { el.onclick = () => { const [a, b] = el.dataset.goto.split("/"); s.section = a; s.sub[a] = b; if (a === "log") s.logv.data = null; this.closeDialog(true); this.resetFilters(); this.persist(); this.render(true); }; });
+    this.shadowRoot.querySelectorAll("[data-goto]").forEach((el) => { el.onclick = () => this.goto(el.dataset.goto); });
     // filters
     const q = $("q"); if (q) q.addEventListener("input", (e) => { s.f.q = e.target.value; this.renderResults(); });
     const so = $("sort"); if (so) so.addEventListener("change", (e) => { s.f.sort = e.target.value; this.renderResults(); });
@@ -2344,7 +2478,7 @@ class LegoTrackerPanel extends HTMLElement {
     on("[data-cown]", "click", (e) => { e.stopPropagation(); this.goAdd("own", this.sets.find((x) => x.set_number === e.currentTarget.dataset.cown)); });
     on("[data-cwatch]", "click", (e) => { e.stopPropagation(); const b = e.currentTarget; this.busy(b, "", async () => {
       const on = b.dataset.on === "1";
-      await this._hass.callWS({ type: "lego_tracker/update_set", set_number: b.dataset.cwatch, fields: { watch: on } });
+      await this._hass.callWS({ type: "lego_tracker/update_set", set_number: b.dataset.cwatch, fields: on ? { watch: true, shop_prices: true } : { watch: false } });
       await this.load(); this.toast(t(on ? "{set} is on your watchlist" : "{set} is off your watchlist", { set: b.dataset.cwatch }), "ok");
     }); });
     on("#a_clearpre", "click", () => { s.addPrefill = null; this.renderContent(); });
@@ -2358,6 +2492,7 @@ class LegoTrackerPanel extends HTMLElement {
     }); }
     on("[data-cview]", "click", (e) => { s.cview = e.currentTarget.dataset.cview; this.persist(); this.renderContent(); });
     const thr = $("thr"); if (thr) { thr.addEventListener("input", (e) => { const v = $("thrv"); if (v) v.textContent = e.target.value + "%"; }); thr.addEventListener("change", (e) => { s.threshold = +e.target.value; this.render(); }); }
+    on("#o_tk_show", "click", () => { this.setTickerHidden(false); this.renderContent(); });
     // add
     on("input[name=mode]", "change", (e) => { s.addMode = e.target.value; this.renderContent(); });
     const fi = $("a_find"); if (fi) fi.addEventListener("input", () => {
@@ -2411,7 +2546,7 @@ class LegoTrackerPanel extends HTMLElement {
       const info = await this._hass.callWS({ type: "lego_tracker/shop_action", action: rid ? "resume" : "resume_all", ...(rid ? { retailer: rid } : {}) });
       Object.assign(this.state.data, { paused: info.paused }); this.state.settings = null; await this.load(); this.toast(rid ? t("Shop resumed") : t("All pauses lifted"), "ok");
     })));
-    root.querySelectorAll("[data-shoplog]").forEach((a) => a.addEventListener("click", () => { Object.assign(s.logv, { level: "", kind: "", retailer: a.dataset.shoplog, source: "", status: "fail", set: "", q: "", data: null, open: null }); s.section = "log"; s.sub.log = "checks"; this.persist(); this.render(true); }));
+    root.querySelectorAll("[data-shoplog]").forEach((a) => a.addEventListener("click", () => { Object.assign(s.logv, { level: "", kind: "", retailer: a.dataset.shoplog, source: "", status: "fail", set: "", q: "", data: null, open: null }); this.goto("log/checks"); }));
     // settings, errors, notifications
     if ($("relaybox")) this.bindRelay($("relaybox"));
     if ($("contbox")) this.bindCont($("contbox"));
@@ -3456,7 +3591,7 @@ class LegoTrackerPanel extends HTMLElement {
     if (s.target_price && allT.length) series.push({ name: t("Target price"), color: "#7a3c9e", dashed: true, points: [[Math.min(...allT), s.target_price], [Math.max(...allT), s.target_price]] });
     const retailers = this.state.data.retailers;
     const man = `<span class="mbadge" title="${t("Entered by hand: always wins over automatic values")}">✎ ${t("manual")}</span>`;
-    const c = s.collection || {};
+    const c = s.collection || {}, lite = this.simple && s.shop_prices === false;
     const stat = (l, v) => `<div class="stat"><small>${l}</small><b>${v}</b></div>`;
     const src = (k) => (s[`${k}_source`] === "user" ? ` ${man}` : "");
     dlg.innerHTML = `<div class="dhead"><div class="img">${this.img(s, true)}</div><div><h2>${esc(s.name || "Set " + s.set_number)}</h2><div class="muted">${esc(s.set_number)} · ${esc(s.theme || "?")}${s.subtheme ? " / " + esc(s.subtheme) : ""}${s.year ? " · " + s.year : ""}${s.pieces ? " · " + t("{n} pieces", { n: INT(s.pieces) }) : ""}</div>
@@ -3466,13 +3601,14 @@ class LegoTrackerPanel extends HTMLElement {
       <div class="dbody"><div class="chips">${[[30, t("{n} d", { n: 30 })], [90, t("{n} d", { n: 90 })], [365, t("1 year")], [0, t("All")]].map(([d, l]) => `<span class="chip sm ${this.state.range === d ? "on" : ""}" data-range="${d}">${l}</span>`).join("")}</div>
         ${lineChart(series, { area: true })}
         <div class="stats">${stat(t("Lowest ever"), EUR(s.all_time_low))}${stat(t("RRP"), EUR(s.rrp))}${s.owned && c.current_value != null ? stat(t("Value (import)"), EUR(c.current_value)) : ""}${stat(t("Discount"), s.discount_rrp != null ? `${s.discount_rrp > 0 ? "−" : "+"}${Math.abs(s.discount_rrp)}%` : "–")}${stat(t("Per piece"), s.price_per_piece ? t("{n} ct", { n: (s.price_per_piece * 100).toFixed(1) }) : "–")}${stat(t("7 days"), signPct(s.change_7d))}${stat(t("30 days"), signPct(s.change_30d))}${s.retires_in_days != null ? stat(s.retired ? t("Retired since") : t("Retires in"), s.retired ? esc(s.exit_date) : t("{n} d", { n: s.retires_in_days })) : ""}${stat(t("Last check"), ago(s.checked))}</div>
+        ${lite ? `<p class="muted" style="font-size:13px;margin:14px 0 0">🏪 ${t("The shops are not checked for this set (it is only kept in your collection). Switch on “Follow shop prices” below to change that.")}</p>` : ""}<div ${lite ? "hidden" : ""}>
         <h3 style="margin:16px 0 4px;display:flex;align-items:center;gap:8px">🏪 ${t("Shops: links & prices")}<span class="hsp" style="flex:1"></span><button class="btn ghost sm" id="rp" type="button" title="${esc(t("Collects the links, prices, errors and recent log of this set, with your remark, for the logbook or a CSV file"))}">⚠ ${t("Problem with this set")}</button><button class="btn ghost sm" id="lg" type="button">📜 ${t("Logbook")}</button></h3>
         <div id="rpbox" hidden></div>
         <p class="muted" style="font-size:12px;margin:0 0 6px">${t("Edit a link or price and press Save. What you enter by hand always wins and is never overwritten; empty a field to hand it back to the automatic search / price.")}</p>
-        ${this.shopTableHtml(s, focusShop)}
-        ${s.compare && s.compare.market ? "" : this.marketHtml(s)}${this.compareHtml(s)}
+        ${this.shopTableHtml(s, focusShop)}</div>
+        ${s.compare && s.compare.market && !lite ? "" : this.marketHtml(s)}<div ${lite ? "hidden" : ""}>${this.compareHtml(s)}</div>
         <form id="ef" style="margin-top:16px" autocomplete="off">
-        <fieldset><legend>👀 ${t("Tracking")}</legend><div class="form"><label>${t("Target price")} (€)<input name="target_price" type="text" inputmode="decimal" autocomplete="off" data-money value="${s.target_price ?? ""}"></label>
+        <fieldset ${lite ? "hidden" : ""}><legend>👀 ${t("Tracking")}</legend><div class="form"><label>${t("Target price")} (€)<input name="target_price" type="text" inputmode="decimal" autocomplete="off" data-money value="${s.target_price ?? ""}"></label>
           <label>${t("Priority")}<select name="priority">${[0, 1, 2, 3].map((p) => `<option value="${p}" ${(s.priority || 0) === p ? "selected" : ""}>${p ? "★".repeat(p) : "–"}</option>`).join("")}</select></label>
           <label>${t("Retires on")}<input name="exit_date" type="date" value="${esc((s.exit_date || "").slice(0, 10))}"></label><label class="chk"><input name="retiring" type="checkbox" ${s.retiring ? "checked" : ""}> ${t("retiring soon")}</label></div>
           <div class="form"><label style="grid-column:1/-1">${t("Notes")}<input name="notes" value="${esc(s.notes || "")}" maxlength="200"></label></div></fieldset>
@@ -3480,7 +3616,7 @@ class LegoTrackerPanel extends HTMLElement {
           <div class="form"><label style="grid-column:span 2">${t("Name")}${src("name")}<input name="name" value="${esc(s.name || "")}"></label><label>${t("Theme")}${src("theme")}<input name="theme" value="${esc(s.theme || "")}" list="dthemes"></label><label>${t("Subtheme")}<input name="subtheme" value="${esc(s.subtheme || "")}"></label>
           <label>${t("RRP")} (€)${src("rrp")}<input name="rrp" type="text" inputmode="decimal" autocomplete="off" data-money value="${s.rrp ?? ""}"></label><label>${t("Pieces")}<input name="pieces" type="number" min="0" value="${s.pieces ?? ""}"></label><label>${t("Year")}<input name="year" type="number" min="1949" max="2100" value="${s.year ?? ""}"></label>
           <label style="grid-column:span 2">${t("Image (https URL)")}${src("image")}<input name="image" value="${esc(s.image || "")}" placeholder="https://…"></label></div></fieldset>
-        <fieldset><legend>📦 ${t("Collection")}</legend><div class="form"><label class="chk"><input name="owned" type="checkbox" ${s.owned ? "checked" : ""}> ${t("I own this set")}</label></div>
+        <fieldset><legend>📦 ${t("Collection")}</legend><div class="form"><label class="chk"><input name="owned" type="checkbox" ${s.owned ? "checked" : ""}> ${t("I own this set")}</label><label class="chk" title="${esc(t("Off: the set is only kept in your collection. On: the shops are checked for this set too, like for your wishlist."))}"><input name="shop_prices" type="checkbox" ${s.shop_prices !== false ? "checked" : ""}> 🏪 ${t("Follow shop prices")}</label></div>
           <div id="collf" style="${s.owned ? "" : "opacity:.45;pointer-events:none"}">
           <p class="muted" style="font-size:12px;margin:0 0 6px">${t("Every copy has its own price paid, purchase date, condition and location; its value follows its condition (sealed: the new value, opened or built: the used market value).")}</p>
           <div class="tscroll"><table class="tbl copies"><tr><th>#</th><th>${t("Paid (€)")}</th><th>${t("Purchase date")}</th><th>${t("Condition")}</th><th>${t("Location")}</th><th>${t("Notes")}</th><th class="num">${t("Value")}</th><th></th></tr>
@@ -3488,13 +3624,13 @@ class LegoTrackerPanel extends HTMLElement {
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px"><button class="btn ghost sm" type="button" id="cp_add">＋ ${t("Add a copy")}</button><span class="muted" style="font-size:12px" id="cp_sum"></span></div>
           <div class="form" style="margin-top:8px"><label>${t("Current value (€, import)")}<input name="current_value" type="text" inputmode="decimal" autocomplete="off" data-money value="${c.current_value ?? ""}"></label></div></div></fieldset>
         <datalist id="dthemes">${this.state.data.themes.map((th) => `<option value="${esc(th)}">`).join("")}</datalist>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="save" type="submit">${t("Save")}</button><button class="btn ghost" id="find" type="button" ${this.mAttr("find")}>🔎 ${t("Find shops")}</button><button class="btn ghost" id="rf" type="button" ${this.mAttr("prices")}>↻ ${t("Fetch prices")}</button><button class="btn ghost" id="enr" type="button" title="${t("Get the image, RRP and name from the official shop, then theme, year and pieces from the set data sources")}">🖼 ${t("Fill in set data")}</button><span class="hsp" style="flex:1"></span><button class="btn danger" id="rm" type="button">${t("Delete")}</button></div></form></div>`;
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="save" type="submit">${t("Save")}</button><button class="btn ghost" id="find" type="button" ${lite ? "hidden" : ""} ${this.mAttr("find")}>🔎 ${t("Find shops")}</button><button class="btn ghost" id="rf" type="button" ${lite ? "hidden" : ""} ${this.mAttr("prices")}>↻ ${t("Fetch prices")}</button><button class="btn ghost" id="enr" type="button" title="${t("Get the image, RRP and name from the official shop, then theme, year and pieces from the set data sources")}">🖼 ${t("Fill in set data")}</button><span class="hsp" style="flex:1"></span><button class="btn danger" id="rm" type="button">${t("Delete")}</button></div></form></div>`;
     const q = (id) => dlg.querySelector("#" + id);
     dlg.scrollTop = scroll;
     q("x").onclick = () => this.closeDialog();
     q("lg").onclick = () => this.showLogFor(num);
     q("rp").onclick = () => this.reportForm(q("rpbox"), s);
-    dlg.querySelectorAll("[data-goto]").forEach((el) => { el.onclick = () => { const [a, b] = el.dataset.goto.split("/"); this.state.section = a; this.state.sub[a] = b; this.closeDialog(true); this.persist(); this.render(true); }; });
+    dlg.querySelectorAll("[data-goto]").forEach((el) => { el.onclick = () => this.goto(el.dataset.goto); });
     dlg.querySelectorAll("[data-range]").forEach((ch) => ch.onclick = () => { this.state.range = +ch.dataset.range; this.persist(); this.openSet(num); });
     // ---- shop table: manual links and prices, per-shop fetch
     const shop = this.bindShopTable(dlg, s, () => this.openSet(num));
@@ -3502,7 +3638,7 @@ class LegoTrackerPanel extends HTMLElement {
     if (focusShop) { const i = dlg.querySelector(`tr.orow[data-rid="${focusShop}"] .ou`); if (i) { i.focus(); i.select(); } }
     // ---- details form: only changed fields are sent, so untouched automatic values stay automatic
     const ef = q("ef");
-    const snapshot = () => { const fd = new FormData(ef), o = {}; for (const [k, v] of fd.entries()) o[k] = ef.querySelector(`[name="${k}"][data-money]`) ? money(v) : v.toString().trim(); o.retiring = ef.retiring.checked; o.owned = ef.owned.checked; return o; };
+    const snapshot = () => { const fd = new FormData(ef), o = {}; for (const [k, v] of fd.entries()) o[k] = ef.querySelector(`[name="${k}"][data-money]`) ? money(v) : v.toString().trim(); o.retiring = ef.retiring.checked; o.owned = ef.owned.checked; o.shop_prices = ef.shop_prices.checked; return o; };
     const orig = snapshot();
     // ---- copies: one row per copy (price paid, purchase date, condition, location, notes)
     const cpRows = q("cp_rows");
