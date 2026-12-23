@@ -3579,6 +3579,14 @@ async def test_a_set_only_in_your_collection_leaves_the_shops_alone(hass: HomeAs
     with pytest.raises(ValueError):                              # a browser result that comes in afterwards
         c.relay_result({"set_number": "10326", "retailer": "bol", "url": "https://www.bol.com/nl/nl/p/x/1/", "price": 99})
     assert not [i for i in c.relay_items()["items"] if i["set_number"] == "10326"]
+    # filling in its details (e.g. after a CSV import) doesn't ask the official shop either
+    with patch.object(c.fetcher, "discover", AsyncMock(return_value=None)) as find, \
+            patch.object(c.fetcher, "fetch_offer", AsyncMock(return_value=(None, "x"))) as fetch, \
+            patch("custom_components.lego_tracker.coordinator.lookup_metadata", AsyncMock(return_value=({}, None))):
+        assert await c.lego_lookup("10326", force=True) is False
+        await c.enrich_set("10326", force=True)
+    find.assert_not_called()
+    fetch.assert_not_called()
     # on again, also for a set that was checked before: its links are searched first, then its prices
     await hass.async_block_till_done(wait_background_tasks=True)       # the first check of the add is done
     assert not c._first_busy

@@ -2034,7 +2034,10 @@ class LegoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         return before != (s.get("rrp"), s.get("image"), s.get("name"), s.get("retiring"), s.get("pieces"))
 
     async def lego_lookup(self, num: str, force: bool = False, wake: bool = False) -> bool:
-        """Find + read the set's page at the official shop (also kept as the official shop's link)."""
+        """Find + read the set's page at the official shop (also kept as the official shop's link).
+        Not for a set whose shop prices are off: its details then come from the set database and data sources."""
+        if not self.shop_prices_on(num):
+            return False
         if not force and self.fetcher.cooldown_left("lego_com") > 0:
             return False
         s = self.store["sets"][num]
